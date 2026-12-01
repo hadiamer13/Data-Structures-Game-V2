@@ -29,26 +29,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -151,72 +151,14 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="game\GameSession.cpp" />
-    <ClCompile Include="game\LevelManager.cpp" />
-    <ClCompile Include="game\ScoreSystem.cpp" />
-    <ClCompile Include="game\SnapshotBuilder.cpp" />
-    <ClCompile Include="gui\Assets.cpp" />
-    <ClCompile Include="gui\LayoutEngine.cpp" />
-    <ClCompile Include="gui\main_gui.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="gui\screens\BriefingScreen.cpp" />
-    <ClCompile Include="gui\screens\CampaignMap.cpp" />
-    <ClCompile Include="gui\screens\MainMenu.cpp" />
-    <ClCompile Include="gui\screens\PlaceholderScreen.cpp" />
-    <ClCompile Include="gui\UIManager.cpp" />
-    <ClCompile Include="gui\widgets\Button.cpp" />
-    <ClCompile Include="gui\widgets\LevelBanner.cpp" />
-    <ClCompile Include="gui\widgets\LevelNode.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="model\AVLTree.cpp" />
-    <ClCompile Include="model\BST.cpp" />
-    <ClCompile Include="model\EventLog.cpp" />
-    <ClCompile Include="model\Serializer.cpp" />
-    <ClCompile Include="model\Validator.cpp" />
+    <ClCompile Include="tests\test_containers.cpp" />
+    <ClCompile Include="tests\test_main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="contracts\NodeDefs.h" />
     <ClInclude Include="contracts\Types.h" />
-    <ClInclude Include="contracts\Event.h" />
-    <ClInclude Include="contracts\ViewSnapshot.h" />
-    <ClInclude Include="game\GameSession.h" />
-    <ClInclude Include="game\LevelDef.h" />
-    <ClInclude Include="game\LevelManager.h" />
-    <ClInclude Include="game\ScoreSystem.h" />
-    <ClInclude Include="game\SnapshotBuilder.h" />
-    <ClInclude Include="gui\AppContext.h" />
-    <ClInclude Include="gui\Assets.h" />
-    <ClInclude Include="gui\FakeCampaignData.h" />
-    <ClInclude Include="gui\LayoutEngine.h" />
-    <ClInclude Include="gui\screens\BriefingScreen.h" />
-    <ClInclude Include="gui\screens\CampaignMap.h" />
-    <ClInclude Include="gui\screens\MainMenu.h" />
-    <ClInclude Include="gui\screens\PlaceholderScreen.h" />
-    <ClInclude Include="gui\screens\Screen.h" />
-    <ClInclude Include="gui\UIManager.h" />
-    <ClInclude Include="gui\widgets\Button.h" />
-    <ClInclude Include="gui\Theme.h" />
-    <ClInclude Include="gui\widgets\LevelBanner.h" />
-    <ClInclude Include="gui\widgets\LevelNode.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="model\AVLTree.h" />
-    <ClInclude Include="model\BST.h" />
-    <ClInclude Include="model\EventLog.h" />
-    <ClInclude Include="model\NodePool.h" />
-    <ClInclude Include="model\Serializer.h" />
-    <ClInclude Include="model\Validator.h" />
+    <ClInclude Include="contracts\Containers.h" />
+    <ClInclude Include="contracts\Util.h" />
+    <ClInclude Include="third_party\doctest\doctest.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
