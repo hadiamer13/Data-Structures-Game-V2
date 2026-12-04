@@ -150,6 +150,50 @@ int BfsTraversal::queueHead() const
     return m_head;
 }
 
+int BfsTraversal::candidateCount() const
+{
+    if (m_state == nullptr || m_finished || m_current != kNull)
+    {
+        return 0;
+    }
+    return m_state->queue.size() - m_head;
+}
+
+bool BfsTraversal::candidateAt(int i, int* outId) const
+{
+    if (outId == nullptr || i < 0 || i >= candidateCount())
+    {
+        return false;
+    }
+    *outId = m_state->queue.get(m_head + i);
+    return true;
+}
+
+bool BfsTraversal::bestChoices(IntArray* out) const
+{
+    if (out == nullptr)
+    {
+        return false;
+    }
+    out->clear();
+    if (candidateCount() == 0)
+    {
+        return false;
+    }
+    out->push(m_state->queue.get(m_head));
+    return true;
+}
+
+bool BfsTraversal::applyChoice(int vertex)
+{
+    if (candidateCount() == 0 || vertex != m_state->queue.get(m_head))
+    {
+        return false;
+    }
+    dequeueFront();
+    return true;
+}
+
 bool BfsTraversal::popNext()
 {
     if (m_head >= m_state->queue.size())
@@ -161,12 +205,17 @@ bool BfsTraversal::popNext()
         return false;
     }
 
+    dequeueFront();
+    return true;
+}
+
+void BfsTraversal::dequeueFront()
+{
     m_current = m_state->queue.get(m_head);
     ++m_head;
     m_edgeCursor = 0;
     m_state->current = m_current;
     emitEvent(m_log, makeEvent(EventType::POP, m_current, kNull, kNull, kNull, kNull));
-    return true;
 }
 
 void BfsTraversal::examineEdge()

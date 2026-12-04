@@ -3,6 +3,8 @@
 // Minimum spanning forest by Kruskal and by Prim, as resumable step machines.
 // Both accept only undirected input. Directed input is reported as Reason::InvalidInput.
 // Disconnected graphs produce a minimum spanning forest, one tree per component.
+// Selection support: each algorithm exposes its legal choices and an applyChoice method
+// used by GameSession when the player picks the next edge.
 
 #include "../../contracts/AlgoEventArray.h"
 #include "../../contracts/AlgoResult.h"
@@ -61,6 +63,10 @@ public:
     // Ties are all valid. Returns false if no such edge exists.
     bool bestChoices(IntArray* out) const;
 
+    // Accepts or rejects a chosen edge if it is one of the best choices. The chosen edge is moved to the
+    // cursor first, so the sorted order stays consistent. Returns false if the choice is not legal.
+    bool applyChoice(int edge);
+
     // Returns the reason code of the last init call.
     int lastReason() const;
 
@@ -68,11 +74,18 @@ private:
     // Returns true if the edge at a sorted position joins two different components.
     bool joinsDifferentSets(int position) const;
 
+    // Moves the entry at position 'from' to position 'to' in the sorted key and id arrays,
+    // shifting the entries in between by one. Keeps the sorted order.
+    void moveSortedEntry(int from, int to);
+
     // Records an accepted edge and emits ACCEPT_EDGE.
     void acceptEdge(int edge, int from, int to, int weight);
 
     // Records a rejected edge and emits REJECT_EDGE.
     void rejectEdge(int edge, int from, int to);
+
+    // Considers the edge at the cursor and advances the cursor, accepting or rejecting it.
+    void considerCursorEdge();
 
     // Marks the algorithm as finished, sets isForest, and emits DONE.
     void finish();
@@ -136,12 +149,18 @@ public:
     // Returns false if there are no crossing edges.
     bool bestChoices(IntArray* out) const;
 
+    // Accepts a chosen crossing edge if it is one of the best choices. Returns false if the choice is not legal.
+    bool applyChoice(int edge);
+
     // Returns the reason code of the last init call.
     int lastReason() const;
 
 private:
     // Returns true if the vertex is already in a tree.
     bool isInTree(int vertex) const;
+
+    // Returns true if the edge has exactly one endpoint in the tree.
+    bool isCrossing(int edge) const;
 
     // Starts a tree at a vertex that is not in any tree yet.
     void startTree(int vertex);
@@ -154,6 +173,9 @@ private:
 
     // Records the accepted crossing edge for a heap entry and emits ACCEPT_EDGE.
     void acceptEntry(int entry, int key);
+
+    // Records an accepted edge given directly by id (used by applyChoice) and emits ACCEPT_EDGE.
+    void acceptEdgeById(int edge);
 
     // Marks the algorithm as finished, sets isForest, and emits DONE.
     void finish();

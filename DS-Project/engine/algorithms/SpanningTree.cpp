@@ -80,19 +80,7 @@ bool KruskalMst::step()
         return false;
     }
 
-    int edge = m_sortedEdges.get(m_cursor);
-    int weight = m_sortedWeights.get(m_cursor);
-    ++m_cursor;
-
-    const GraphEdge* e = m_graph->edgeAt(edge);
-    if (m_components.unite(e->from, e->to))
-    {
-        acceptEdge(edge, e->from, e->to, weight);
-    }
-    else
-    {
-        rejectEdge(edge, e->from, e->to);
-    }
+    considerCursorEdge();
     return true;
 }
 
@@ -174,6 +162,55 @@ bool KruskalMst::bestChoices(IntArray* out) const
     return true;
 }
 
+bool KruskalMst::applyChoice(int edge)
+{
+    if (m_finished)
+    {
+        return false;
+    }
+
+    IntArray choices;
+    if (!bestChoices(&choices))
+    {
+        return false;
+    }
+
+    int found = kNull;
+    for (int i = 0; i < choices.size(); ++i)
+    {
+        if (choices.get(i) == edge)
+        {
+            found = i;
+        }
+    }
+    if (found == kNull)
+    {
+        return false;
+    }
+
+    // Find the position of the chosen edge in the sorted order and bring it to the cursor.
+    // Its weight equals the minimum, so every entry between the cursor and that position has the same
+    // weight, and moving it forward keeps the order sorted.
+    int n = m_sortedEdges.size();
+    int position = kNull;
+    for (int pos = m_cursor; pos < n; ++pos)
+    {
+        if (m_sortedEdges.get(pos) == edge)
+        {
+            position = pos;
+            break;
+        }
+    }
+    if (position == kNull)
+    {
+        return false;
+    }
+
+    moveSortedEntry(position, m_cursor);
+    considerCursorEdge();
+    return true;
+}
+
 int KruskalMst::lastReason() const
 {
     return m_reason;
@@ -187,6 +224,36 @@ bool KruskalMst::joinsDifferentSets(int position) const
         return false;
     }
     return !m_components.connected(e->from, e->to);
+}
+
+void KruskalMst::moveSortedEntry(int from, int to)
+{
+    int key = m_sortedWeights.get(from);
+    int id = m_sortedEdges.get(from);
+    for (int pos = from; pos > to; --pos)
+    {
+        m_sortedWeights.set(pos, m_sortedWeights.get(pos - 1));
+        m_sortedEdges.set(pos, m_sortedEdges.get(pos - 1));
+    }
+    m_sortedWeights.set(to, key);
+    m_sortedEdges.set(to, id);
+}
+
+void KruskalMst::considerCursorEdge()
+{
+    int edge = m_sortedEdges.get(m_cursor);
+    int weight = m_sortedWeights.get(m_cursor);
+    ++m_cursor;
+
+    const GraphEdge* e = m_graph->edgeAt(edge);
+    if (m_components.unite(e->from, e->to))
+    {
+        acceptEdge(edge, e->from, e->to, weight);
+    }
+    else
+    {
+        rejectEdge(edge, e->from, e->to);
+    }
 }
 
 void KruskalMst::acceptEdge(int edge, int from, int to, int weight)
@@ -345,8 +412,7 @@ int PrimMst::candidateCount() const
     int edgeCount = m_graph->edgeCount();
     for (int e = 0; e < edgeCount; ++e)
     {
-        const GraphEdge* edge = m_graph->edgeAt(e);
-        if (isInTree(edge->from) != isInTree(edge->to))
+        if (isCrossing(e))
         {
             ++count;
         }
@@ -373,7 +439,7 @@ bool PrimMst::bestChoices(IntArray* out) const
     for (int e = 0; e < edgeCount; ++e)
     {
         const GraphEdge* edge = m_graph->edgeAt(e);
-        if (isInTree(edge->from) != isInTree(edge->to) && edge->weight < best)
+        if (isCrossing(e) && edge->weight < best)
         {
             best = edge->weight;
             found = true;
@@ -387,11 +453,40 @@ bool PrimMst::bestChoices(IntArray* out) const
     for (int e = 0; e < edgeCount; ++e)
     {
         const GraphEdge* edge = m_graph->edgeAt(e);
-        if (isInTree(edge->from) != isInTree(edge->to) && edge->weight == best)
+        if (isCrossing(e) && edge->weight == best)
         {
             out->push(e);
         }
     }
+    return true;
+}
+
+bool PrimMst::applyChoice(int edge)
+{
+    if (m_finished)
+    {
+        return false;
+    }
+
+    IntArray choices;
+    if (!bestChoices(&choices))
+    {
+        return false;
+    }
+    bool legal = false;
+    for (int i = 0; i < choices.size(); ++i)
+    {
+        if (choices.get(i) == edge)
+        {
+            legal = true;
+        }
+    }
+    if (!legal)
+    {
+        return false;
+    }
+
+    acceptEdgeById(edge);
     return true;
 }
 
@@ -403,6 +498,16 @@ int PrimMst::lastReason() const
 bool PrimMst::isInTree(int vertex) const
 {
     return m_inTree.get(vertex) == 1;
+}
+
+bool PrimMst::isCrossing(int edge) const
+{
+    const GraphEdge* e = m_graph->edgeAt(edge);
+    if (e == nullptr)
+    {
+        return false;
+    }
+    return isInTree(e->from) != isInTree(e->to);
 }
 
 void PrimMst::startTree(int vertex)
@@ -469,6 +574,30 @@ void PrimMst::acceptEntry(int entry, int key)
     m_state->acceptedEdges.push(edge);
     m_total = m_total + key;
     emitEvent(m_log, makeEvent(EventType::ACCEPT_EDGE, from, edge, target, key, kNull));
+}
+
+void PrimMst::acceptEdgeById(int edge)
+{
+    const GraphEdge* e = m_graph->edgeAt(edge);
+    int from = e->from;
+    int to = e->to;
+    int target = to;
+    if (isInTree(to))
+    {
+        target = from;
+    }
+
+    m_inTree.set(target, 1);
+    m_state->visited.set(target, StateConst::Visited);
+    m_state->current = target;
+    m_accepted.push(edge);
+    m_state->acceptedEdges.push(edge);
+    m_total = m_total + e->weight;
+    emitEvent(m_log, makeEvent(EventType::ACCEPT_EDGE, isInTree(from) ? from : to, edge, target, e->weight, kNull));
+
+    // The new vertex may have edges leading outside the tree. Push them so the heap stays complete.
+    // Stale heap entries from earlier are still skipped by step() through the lazy-deletion check.
+    pushIncident(target);
 }
 
 void PrimMst::finish()
