@@ -47,7 +47,7 @@ copy /Y "$(SolutionDir)lib\bin\*.dll" "$(TargetDir)"</Command>
     <ClCompile Include="gui\Assets.cpp" />
     <ClCompile Include="gui\UIManager.cpp" />
     <ClCompile Include="gui\widgets\Button.cpp" />
-    <ClCompile Include="gui\DemoContent.cpp" />
+    <ClCompile Include="gui\MissionCatalog.cpp" />
     <ClCompile Include="gui\screens\MainMenu.cpp" />
     <ClCompile Include="gui\screens\CampaignMap.cpp" />
     <ClCompile Include="gui\screens\BriefingScreen.cpp" />
@@ -63,15 +63,33 @@ copy /Y "$(SolutionDir)lib\bin\*.dll" "$(TargetDir)"</Command>
     <ClCompile Include="gui\widgets\NineSlice.cpp" />
     <ClCompile Include="gui\widgets\LevelBanner.cpp" />
     <ClCompile Include="engine\Graph.cpp" />
+    <ClCompile Include="engine\Json.cpp" />
+    <ClCompile Include="engine\LevelLoader.cpp" />
+    <ClCompile Include="engine\MinHeap.cpp" />
+    <ClCompile Include="engine\Sorting.cpp" />
+    <ClCompile Include="engine\UnionFind.cpp" />
+    <ClCompile Include="engine\algorithms\BellmanFord.cpp" />
+    <ClCompile Include="engine\algorithms\Bipartite.cpp" />
+    <ClCompile Include="engine\algorithms\CutVertices.cpp" />
+    <ClCompile Include="engine\algorithms\MaxFlow.cpp" />
+    <ClCompile Include="engine\algorithms\ShortestPath.cpp" />
+    <ClCompile Include="engine\algorithms\SpanningTree.cpp" />
+    <ClCompile Include="engine\algorithms\TopoSort.cpp" />
+    <ClCompile Include="engine\algorithms\Traversal.cpp" />
+    <ClCompile Include="engine\algorithms\Validator.cpp" />
+    <ClCompile Include="game\LevelManager.cpp" />
+    <ClCompile Include="game\ScoreManager.cpp" />
+    <ClCompile Include="game\GameSession.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gui\AppContext.h" />
     <ClInclude Include="gui\Assets.h" />
     <ClInclude Include="gui\Theme.h" />
+    <ClInclude Include="gui\TextFit.h" />
     <ClInclude Include="gui\UIManager.h" />
     <ClInclude Include="gui\screens\Screen.h" />
     <ClInclude Include="gui\widgets\Button.h" />
-    <ClInclude Include="gui\DemoContent.h" />
+    <ClInclude Include="gui\MissionCatalog.h" />
     <ClInclude Include="gui\screens\MainMenu.h" />
     <ClInclude Include="gui\screens\CampaignMap.h" />
     <ClInclude Include="gui\screens\BriefingScreen.h" />
@@ -92,6 +110,29 @@ copy /Y "$(SolutionDir)lib\bin\*.dll" "$(TargetDir)"</Command>
     <ClInclude Include="contracts\Containers.h" />
     <ClInclude Include="contracts\Types.h" />
     <ClInclude Include="engine\Graph.h" />
+    <ClInclude Include="contracts\ActionResult.h" />
+    <ClInclude Include="contracts\AlgoResult.h" />
+    <ClInclude Include="contracts\PlayerAction.h" />
+    <ClInclude Include="game\LevelManager.h" />
+    <ClInclude Include="game\ScoreManager.h" />
+    <ClInclude Include="game\GameSession.h" />
+    <ClInclude Include="contracts\Util.h" />
+    <ClInclude Include="engine\Json.h" />
+    <ClInclude Include="engine\LevelLoader.h" />
+    <ClInclude Include="engine\MinHeap.h" />
+    <ClInclude Include="engine\Sorting.h" />
+    <ClInclude Include="engine\UnionFind.h" />
+    <ClInclude Include="engine\algorithms\BellmanFord.h" />
+    <ClInclude Include="engine\algorithms\Bipartite.h" />
+    <ClInclude Include="engine\algorithms\CutVertices.h" />
+    <ClInclude Include="engine\algorithms\MaxFlow.h" />
+    <ClInclude Include="engine\algorithms\ShortestPath.h" />
+    <ClInclude Include="engine\algorithms\SpanningTree.h" />
+    <ClInclude Include="engine\algorithms\TopoSort.h" />
+    <ClInclude Include="engine\algorithms\Traversal.h" />
+    <ClInclude Include="engine\algorithms\Validator.h" />
+    <ClInclude Include="game\LevelManager.h" />
+    <ClInclude Include="game\ScoreManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

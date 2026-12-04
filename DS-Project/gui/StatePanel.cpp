@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "./TextFit.h"
 #include "./Theme.h"
 
 namespace
@@ -34,143 +35,134 @@ StatePanel::StatePanel()
 void StatePanel::init(const sf::Font& font)
 {
     m_title.setFont(font);
-    m_title.setString("ALGORITHM STATE  |  DEMO DATA");
     m_title.setCharacterSize(20);
     m_title.setFillColor(Theme::Current);
     m_title.setPosition(850.f, 146.f);
-    for (int i = 0; i < 11; ++i)
-    {
-        m_lines[i].setFont(font);
-        m_lines[i].setCharacterSize(16);
-        m_lines[i].setFillColor(Theme::Text);
-        m_lines[i].setPosition(850.f, 185.f + static_cast<float>(i) * 33.f);
-    }
+    m_content.setFont(font);
+    m_content.setFillColor(Theme::Text);
+    m_content.setPosition(850.f, 185.f);
+    m_content.setLineSpacing(1.f);
 }
 
 void StatePanel::refresh(int missionIndex, const AlgoState& state, const Graph* graph)
 {
-    for (int i = 0; i < 11; ++i)
-    {
-        m_lines[i].setString("");
-        m_lines[i].setCharacterSize(missionIndex == 0 ? 13 : 16);
-    }
+    std::string content;
     if (missionIndex == 0 && graph != nullptr)
     {
         m_panel.setSize(sf::Vector2f(410.f, 450.f));
-        m_title.setString("GRAPH REPRESENTATIONS  |  DEMO");
-        m_lines[0].setString("Adjacency list:");
-        for (int line = 0; line < 3; ++line)
+        m_title.setString("GRAPH REPRESENTATIONS");
+        content = "Adjacency list:\n";
+        for (int vertexId = 0; vertexId < graph->vertexCount(); ++vertexId)
         {
-            std::string rows;
-            for (int offset = 0; offset < 2; ++offset)
+            const GraphVertex* vertex = graph->vertexAt(vertexId);
+            if (vertex == nullptr)
             {
-                int vertexId = line * 2 + offset;
-                const GraphVertex* vertex = graph->vertexAt(vertexId);
-                rows += vertex->label + ": ";
-                for (int j = 0; j < graph->adjacencyCount(vertexId); ++j)
+                continue;
+            }
+            content += vertex->label + ": ";
+            for (int j = 0; j < graph->adjacencyCount(vertexId); ++j)
+            {
+                if (j > 0)
                 {
-                    if (j > 0)
+                    content += ", ";
+                }
+                int edgeId = graph->adjacentEdge(vertexId, j);
+                const GraphVertex* neighbor = graph->vertexAt(
+                    graph->otherEnd(edgeId, vertexId));
+                if (neighbor != nullptr)
+                {
+                    content += neighbor->label;
+                }
+            }
+            content += "\n";
+        }
+
+        content += "\nAdjacency matrix:\n";
+        for (int row = 0; row < graph->vertexCount(); ++row)
+        {
+            const GraphVertex* vertex = graph->vertexAt(row);
+            if (vertex == nullptr)
+            {
+                continue;
+            }
+            content += vertex->label + ":";
+            for (int column = 0; column < graph->vertexCount(); ++column)
+            {
+                int connected = 0;
+                for (int edge = 0; edge < graph->edgeCount(); ++edge)
+                {
+                    const GraphEdge* item = graph->edgeAt(edge);
+                    if ((item->from == row && item->to == column) ||
+                        (!item->directed && item->from == column && item->to == row))
                     {
-                        rows += ",";
+                        connected = 1;
                     }
-                    int edgeId = graph->adjacentEdge(vertexId, j);
-                    rows += graph->vertexAt(graph->otherEnd(edgeId, vertexId))->label;
                 }
-                if (offset == 0)
-                {
-                    rows += "   ";
-                }
+                content += std::to_string(connected);
             }
-            m_lines[line + 1].setString(rows);
+            content += "\n";
         }
-        m_lines[4].setString("Adjacency matrix (rows A-F):");
-        for (int line = 0; line < 3; ++line)
+
+        content += "\nEdge list (endpoints, weight):\n";
+        for (int edgeId = 0; edgeId < graph->edgeCount(); ++edgeId)
         {
-            std::string rows;
-            for (int offset = 0; offset < 2; ++offset)
+            const GraphEdge* edge = graph->edgeAt(edgeId);
+            if (edge == nullptr)
             {
-                int row = line * 2 + offset;
-                rows += graph->vertexAt(row)->label + ":";
-                for (int column = 0; column < graph->vertexCount(); ++column)
-                {
-                    int connected = 0;
-                    for (int edge = 0; edge < graph->edgeCount(); ++edge)
-                    {
-                        const GraphEdge* item = graph->edgeAt(edge);
-                        if ((item->from == row && item->to == column) ||
-                            (!item->directed && item->from == column && item->to == row))
-                        {
-                            connected = 1;
-                        }
-                    }
-                    rows += std::to_string(connected);
-                }
-                if (offset == 0)
-                {
-                    rows += "  ";
-                }
+                continue;
             }
-            m_lines[line + 5].setString(rows);
-        }
-        m_lines[8].setString("Edge list (endpoints, weight):");
-        for (int line = 0; line < 2; ++line)
-        {
-            std::string edges;
-            for (int offset = 0; offset < 4; ++offset)
+            if (edgeId > 0)
             {
-                int edgeId = line * 4 + offset;
-                const GraphEdge* edge = graph->edgeAt(edgeId);
-                if (edge == nullptr)
-                {
-                    break;
-                }
-                if (offset > 0)
-                {
-                    edges += "  ";
-                }
-                edges += graph->vertexAt(edge->from)->label + graph->vertexAt(edge->to)->label +
-                    ":" + std::to_string(edge->weight);
+                content += "   ";
             }
-            m_lines[line + 9].setString(edges);
+            content += graph->vertexAt(edge->from)->label + "-" +
+                graph->vertexAt(edge->to)->label + ":" + std::to_string(edge->weight);
         }
-        return;
-    }
-    m_panel.setSize(sf::Vector2f(410.f, 295.f));
-    m_title.setString("ALGORITHM STATE  |  DEMO DATA");
-    m_lines[0].setString(missionIndex == 6 ? "Order / queue: " + arrayText(state.queue) :
-        "Queue: " + arrayText(state.queue));
-    m_lines[1].setString("Stack: " + arrayText(state.stack));
-    if (missionIndex == 2 || missionIndex == 3)
-    {
-        m_lines[2].setString("Distance: " + arrayText(state.dist));
-    }
-    else if (missionIndex == 4 || missionIndex == 5)
-    {
-        m_lines[2].setString("Accepted edges: " + arrayText(state.acceptedEdges));
-    }
-    else if (missionIndex == 9)
-    {
-        m_lines[2].setString("Flow / edge: " + arrayText(state.flowPerEdge));
-    }
-    else if (missionIndex == 7)
-    {
-        m_lines[2].setString("Colours: " + arrayText(state.color));
     }
     else
     {
-        m_lines[2].setString("Visited: " + arrayText(state.visited));
+        m_panel.setSize(sf::Vector2f(410.f, 295.f));
+        m_title.setString("ALGORITHM STATE");
+        content = missionIndex == 6 ? "Order / queue: " + arrayText(state.queue) :
+            "Queue: " + arrayText(state.queue);
+        content += "\nStack: " + arrayText(state.stack);
+        if (missionIndex == 2 || missionIndex == 3)
+        {
+            content += "\nDistance: " + arrayText(state.dist);
+        }
+        else if (missionIndex == 4 || missionIndex == 5)
+        {
+            content += "\nAccepted edges: " + arrayText(state.acceptedEdges);
+        }
+        else if (missionIndex == 9)
+        {
+            content += "\nFlow / edge: " + arrayText(state.flowPerEdge);
+        }
+        else if (missionIndex == 7)
+        {
+            content += "\nColours: " + arrayText(state.color);
+        }
+        else
+        {
+            content += "\nVisited: " + arrayText(state.visited);
+        }
+        content += "\nFrontier: " + arrayText(state.frontier);
+        content += "\nCurrent id: " + std::to_string(state.current);
+        content += "\nPhase: " + std::to_string(state.phase);
     }
-    m_lines[3].setString("Frontier: " + arrayText(state.frontier));
-    m_lines[4].setString("Current id: " + std::to_string(state.current));
-    m_lines[5].setString("Phase: " + std::to_string(state.phase));
+
+    unsigned size = missionIndex == 0 ? 13 : 16;
+    float spacing = 1.f;
+    float panelHeight = m_panel.getSize().y;
+    m_content.setString(TextFit::fit(*m_content.getFont(), content,
+        size, 8, 372.f, panelHeight - 73.f, 1.f, &size, &spacing));
+    m_content.setCharacterSize(size);
+    m_content.setLineSpacing(spacing);
 }
 
 void StatePanel::draw(sf::RenderTarget& target) const
 {
     target.draw(m_panel);
     target.draw(m_title);
-    for (int i = 0; i < 11; ++i)
-    {
-        target.draw(m_lines[i]);
-    }
+    target.draw(m_content);
 }

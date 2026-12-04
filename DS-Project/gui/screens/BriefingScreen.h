@@ -21,7 +21,7 @@ private:
     sf::Text m_title;
     sf::Text m_algorithm;
     sf::Text m_objective;
-    sf::Text m_demoNotice;
+    sf::Text m_dataNotice;
     Button m_start;
     Button m_back;
 };

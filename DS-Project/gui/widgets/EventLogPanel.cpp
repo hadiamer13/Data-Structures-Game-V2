@@ -1,5 +1,8 @@
 #include "./EventLogPanel.h"
 
+#include <string>
+
+#include "../TextFit.h"
 #include "../Theme.h"
 
 EventLogPanel::EventLogPanel()
@@ -14,35 +17,52 @@ EventLogPanel::EventLogPanel()
 void EventLogPanel::init(const sf::Font& font)
 {
     m_title.setFont(font);
-    m_title.setString("EVENT LOG  |  DEMO EVENTS");
+    m_title.setString("EVENT LOG");
     m_title.setCharacterSize(18);
     m_title.setFillColor(Theme::Current);
     m_title.setPosition(850.f, 450.f);
-    for (int i = 0; i < 6; ++i)
-    {
-        m_lines[i].setFont(font);
-        m_lines[i].setCharacterSize(14);
-        m_lines[i].setFillColor(Theme::Text);
-        m_lines[i].setPosition(850.f, 478.f + static_cast<float>(i) * 18.f);
-        m_lines[i].setString("");
-    }
+    m_content.setFont(font);
+    m_content.setCharacterSize(14);
+    m_content.setFillColor(Theme::Text);
+    m_content.setPosition(850.f, 478.f);
+    clear();
 }
 
 void EventLogPanel::clear()
 {
     for (int i = 0; i < 6; ++i)
     {
-        m_lines[i].setString("");
+        m_entries[i].clear();
     }
+    m_content.setString("");
 }
 
 void EventLogPanel::addLine(const sf::String& line)
 {
     for (int i = 0; i < 5; ++i)
     {
-        m_lines[i].setString(m_lines[i + 1].getString());
+        m_entries[i] = m_entries[i + 1];
     }
-    m_lines[5].setString(line);
+    m_entries[5] = line.toAnsiString();
+    std::string content;
+    for (int i = 0; i < 6; ++i)
+    {
+        if (m_entries[i].empty())
+        {
+            continue;
+        }
+        if (!content.empty())
+        {
+            content += "\n";
+        }
+        content += m_entries[i];
+    }
+    unsigned size = 14;
+    float spacing = 1.f;
+    m_content.setString(TextFit::fit(*m_content.getFont(), content,
+        14, 8, 372.f, 103.f, 1.f, &size, &spacing));
+    m_content.setCharacterSize(size);
+    m_content.setLineSpacing(spacing);
 }
 
 void EventLogPanel::handleEvent(const sf::Event& event)
@@ -54,8 +74,5 @@ void EventLogPanel::draw(sf::RenderTarget& target) const
 {
     target.draw(m_panel);
     target.draw(m_title);
-    for (int i = 0; i < 6; ++i)
-    {
-        target.draw(m_lines[i]);
-    }
+    target.draw(m_content);
 }

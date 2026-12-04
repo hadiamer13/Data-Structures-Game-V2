@@ -4,7 +4,7 @@
 #include <string>
 
 #include "../AppContext.h"
-#include "../DemoContent.h"
+#include "../MissionCatalog.h"
 #include "../Theme.h"
 #include "../UIManager.h"
 
@@ -227,7 +227,8 @@ void CampaignMap::setAct(int act)
     for (int slot = 0; slot < MissionsPerAct; ++slot)
     {
         int missionIndex = m_act * MissionsPerAct + slot;
-        m_banners[slot].setState(m_context->completedStars[missionIndex], true);
+        bool unlocked = m_context->levels != nullptr && m_context->levels->isUnlocked(missionIndex);
+        m_banners[slot].setState(m_context->completedStars[missionIndex], unlocked);
     }
     setSelected(0);
 }
@@ -253,21 +254,25 @@ void CampaignMap::setSelected(int slot)
 void CampaignMap::refreshInfo()
 {
     int missionIndex = m_act * MissionsPerAct + m_selected;
-    const MissionInfo* mission = DemoContent::missionAt(missionIndex);
+    const MissionInfo* mission = MissionCatalog::missionAt(missionIndex);
     if (mission == nullptr)
     {
         return;
     }
 
-    m_missionTitle.setString(std::string(mission->id) + "  " + mission->title);
+    const LevelData* level = m_context->levels == nullptr ? nullptr :
+        m_context->levels->levelAt(missionIndex);
+    const char* missionId = level == nullptr ? mission->id : level->id.c_str();
+    const char* missionTitle = level == nullptr ? mission->title : level->title.c_str();
+    m_missionTitle.setString(std::string(missionId) + "  " + missionTitle);
     int stars = m_context->completedStars[missionIndex];
-    if (stars > 0)
+    if (m_context->levels != nullptr && m_context->levels->isCompleted(missionIndex))
     {
         m_status.setString("CLEARED");
     }
-    else if (m_context->demoPlayed[missionIndex])
+    else if (m_context->levels == nullptr || !m_context->levels->isUnlocked(missionIndex))
     {
-        m_status.setString("DEMO PLAYED - NOT VALIDATED");
+        m_status.setString("LOCKED");
     }
     else
     {
@@ -320,7 +325,8 @@ void CampaignMap::onBack()
 void CampaignMap::onStart()
 {
     int missionIndex = m_act * MissionsPerAct + m_selected;
-    if (DemoContent::missionAt(missionIndex) == nullptr)
+    if (MissionCatalog::missionAt(missionIndex) == nullptr || m_context->levels == nullptr ||
+        !m_context->levels->isUnlocked(missionIndex) || m_context->levels->levelAt(missionIndex) == nullptr)
     {
         return;
     }

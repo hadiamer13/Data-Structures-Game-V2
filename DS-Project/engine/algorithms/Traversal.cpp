@@ -336,6 +336,101 @@ int DfsTraversal::parentOf(int vertex) const
     return m_state->parent.get(vertex);
 }
 
+int DfsTraversal::candidateCount() const
+{
+    if (m_graph == nullptr || m_state == nullptr || m_finished || m_stackTop <= 0)
+    {
+        return 0;
+    }
+    int u = m_state->stack.get(m_stackTop - 1);
+    for (int i = m_nextEdge.get(u); i < m_graph->adjacencyCount(u); ++i)
+    {
+        int edge = m_graph->adjacentEdge(u, i);
+        int neighbour = neighbourOf(m_graph, edge, u);
+        if (neighbour != kNull && m_state->visited.get(neighbour) != StateConst::Visited)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+bool DfsTraversal::candidateAt(int i, int* outId) const
+{
+    if (outId == nullptr || i < 0 || i >= candidateCount())
+    {
+        return false;
+    }
+    int u = m_state->stack.get(m_stackTop - 1);
+    if (i != 0)
+    {
+        return false;
+    }
+    for (int cursor = m_nextEdge.get(u); cursor < m_graph->adjacencyCount(u); ++cursor)
+    {
+        int edge = m_graph->adjacentEdge(u, cursor);
+        int neighbour = neighbourOf(m_graph, edge, u);
+        if (neighbour != kNull && m_state->visited.get(neighbour) != StateConst::Visited)
+        {
+            *outId = neighbour;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool DfsTraversal::bestChoices(IntArray* out) const
+{
+    if (out == nullptr)
+    {
+        return false;
+    }
+    out->clear();
+    int count = candidateCount();
+    for (int i = 0; i < count; ++i)
+    {
+        int vertex = kNull;
+        if (candidateAt(i, &vertex))
+        {
+            out->push(vertex);
+        }
+    }
+    return out->size() > 0;
+}
+
+bool DfsTraversal::applyChoice(int vertex)
+{
+    if (m_graph == nullptr || m_state == nullptr || m_finished || m_stackTop <= 0)
+    {
+        return false;
+    }
+    int u = m_state->stack.get(m_stackTop - 1);
+    int candidate = kNull;
+    if (!candidateAt(0, &candidate) || candidate != vertex)
+    {
+        return false;
+    }
+    for (int cursor = m_nextEdge.get(u); cursor < m_graph->adjacencyCount(u); ++cursor)
+    {
+        int edge = m_graph->adjacentEdge(u, cursor);
+        int neighbour = neighbourOf(m_graph, edge, u);
+        if (neighbour == vertex && m_state->visited.get(neighbour) != StateConst::Visited)
+        {
+            m_nextEdge.set(u, cursor + 1);
+            m_state->visited.set(neighbour, StateConst::Visited);
+            m_state->parent.set(neighbour, u);
+            m_discovery.set(neighbour, m_discoveryCounter);
+            emitEvent(m_log, makeEvent(EventType::VISIT, neighbour, edge, u,
+                m_discoveryCounter, kNull));
+            ++m_discoveryCounter;
+            pushStack(neighbour);
+            m_state->current = neighbour;
+            return true;
+        }
+    }
+    return false;
+}
+
 void DfsTraversal::pushStack(int vertex)
 {
     if (m_stackTop < m_state->stack.size())

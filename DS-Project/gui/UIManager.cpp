@@ -1,5 +1,7 @@
 #include "./UIManager.h"
 
+#include <fstream>
+
 #include "./screens/Screen.h"
 #include "./screens/BriefingScreen.h"
 #include "./screens/CampaignMap.h"
@@ -8,18 +10,20 @@
 #include "./screens/ResultScreen.h"
 
 UIManager::UIManager()
-    : m_current(nullptr), m_pendingScreen(-1), m_hasPending(false), m_quitRequested(false)
+    : m_current(nullptr), m_pendingScreen(-1), m_hasPending(false), m_quitRequested(false),
+      m_session(&m_levels)
 {
     m_context.window = nullptr;
     m_context.assets = nullptr;
     m_context.uiManager = this;
     m_context.requestScreen = requestScreenThunk;
     m_context.selectedMission = 0;
-    m_context.demoMode = true;
+    m_context.levels = &m_levels;
+    m_context.session = &m_session;
+    m_context.levelLoadError = &m_levelLoadError;
     for (int i = 0; i < 10; ++i)
     {
         m_context.completedStars[i] = 0;
-        m_context.demoPlayed[i] = false;
     }
 }
 
@@ -32,6 +36,21 @@ void UIManager::start(sf::RenderWindow* window, Assets* assets)
 {
     m_context.window = window;
     m_context.assets = assets;
+    const char* candidates[5] = {"levels", "DS-Project/levels", "../DS-Project/levels",
+        "../../DS-Project/levels", "../../../levels"};
+    bool loaded = false;
+    for (int i = 0; i < 5 && !loaded; ++i)
+    {
+        std::ifstream probe(std::string(candidates[i]) + "/act1.json", std::ios::binary);
+        if (probe.good())
+        {
+            loaded = m_levels.loadAll(candidates[i], &m_levelLoadError);
+        }
+    }
+    if (!loaded && m_levelLoadError.empty())
+    {
+        m_levelLoadError = "Campaign level files could not be found.";
+    }
     requestScreen(ScreenId::MainMenu);
     applyPending();
 }

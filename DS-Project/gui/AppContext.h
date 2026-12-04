@@ -1,8 +1,12 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <string>
 
 #include "./Assets.h"
+
+class GameSession;
+class LevelManager;
 
 struct AppContext
 {
@@ -12,6 +16,7 @@ struct AppContext
     void (*requestScreen)(void*, int);
     int selectedMission;
     int completedStars[10];
-    bool demoPlayed[10];
-    bool demoMode;
+    LevelManager* levels;
+    GameSession* session;
+    const std::string* levelLoadError;
 };

@@ -16,5 +16,5 @@ public:
 private:
     sf::RectangleShape m_panel;
     sf::Text m_title;
-    sf::Text m_lines[11];
+    sf::Text m_content;
 };

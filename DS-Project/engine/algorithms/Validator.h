@@ -4,10 +4,10 @@
 // It never includes or reads algorithm objects. Each check returns true when the result is valid.
 // On failure lastReason() gives a Reason constant from AlgoResult.h.
 
-#include "../contracts/AlgoResult.h"
-#include "../contracts/Containers.h"
-#include "../contracts/Types.h"
-#include "./Graph.h"
+#include "../../contracts/AlgoResult.h"
+#include "../../contracts/Containers.h"
+#include "../../contracts/Types.h"
+#include "../Graph.h"
 
 class Validator
 {

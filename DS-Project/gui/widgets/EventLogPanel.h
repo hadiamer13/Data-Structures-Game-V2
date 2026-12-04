@@ -2,6 +2,8 @@
 
 #include <SFML/Graphics.hpp>
 
+#include <string>
+
 class EventLogPanel
 {
 public:
@@ -15,5 +17,6 @@ public:
 private:
     sf::RectangleShape m_panel;
     sf::Text m_title;
-    sf::Text m_lines[6];
+    sf::Text m_content;
+    std::string m_entries[6];
 };

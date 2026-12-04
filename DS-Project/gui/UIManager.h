@@ -3,6 +3,8 @@
 #include <SFML/Graphics.hpp>
 
 #include "AppContext.h"
+#include "../game/GameSession.h"
+#include "../game/LevelManager.h"
 
 class Screen;
 
@@ -37,4 +39,7 @@ private:
     int m_pendingScreen;
     bool m_hasPending;
     bool m_quitRequested;
+    LevelManager m_levels;
+    GameSession m_session;
+    std::string m_levelLoadError;
 };

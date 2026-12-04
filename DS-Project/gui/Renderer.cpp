@@ -5,7 +5,8 @@
 #include "./Theme.h"
 
 Renderer::Renderer()
-    : m_graph(nullptr), m_state(nullptr), m_selectedVertex(-1), m_selectedEdge(-1)
+    : m_graph(nullptr), m_state(nullptr), m_selectedVertex(-1), m_selectedEdge(-1),
+      m_graphMinimum(0.f, 0.f), m_graphOffset(0.f, 0.f), m_graphScale(1.f)
 {
     m_canvas = sf::FloatRect(40.f, 120.f, 760.f, 450.f);
 }
@@ -13,12 +14,14 @@ Renderer::Renderer()
 void Renderer::setCanvas(sf::FloatRect bounds)
 {
     m_canvas = bounds;
+    updateGraphTransform();
 }
 
 void Renderer::setGraph(const Graph* graph, const sf::Font* font)
 {
     m_graph = graph;
     m_state = nullptr;
+    updateGraphTransform();
     if (graph == nullptr || font == nullptr)
     {
         return;
@@ -258,7 +261,53 @@ int Renderer::pickEdge(sf::Vector2f point) const
 sf::Vector2f Renderer::vertexPosition(int id) const
 {
     const GraphVertex* vertex = m_graph->vertexAt(id);
-    return sf::Vector2f(static_cast<float>(vertex->x), static_cast<float>(vertex->y));
+    return sf::Vector2f(m_graphOffset.x +
+            (static_cast<float>(vertex->x) - m_graphMinimum.x) * m_graphScale,
+        m_graphOffset.y +
+            (static_cast<float>(vertex->y) - m_graphMinimum.y) * m_graphScale);
+}
+
+void Renderer::updateGraphTransform()
+{
+    if (m_graph == nullptr || m_graph->vertexCount() <= 0)
+    {
+        return;
+    }
+
+    float minimumX = static_cast<float>(m_graph->vertexAt(0)->x);
+    float maximumX = minimumX;
+    float minimumY = static_cast<float>(m_graph->vertexAt(0)->y);
+    float maximumY = minimumY;
+    for (int i = 1; i < m_graph->vertexCount(); ++i)
+    {
+        const GraphVertex* vertex = m_graph->vertexAt(i);
+        if (vertex->x < minimumX) minimumX = static_cast<float>(vertex->x);
+        if (vertex->x > maximumX) maximumX = static_cast<float>(vertex->x);
+        if (vertex->y < minimumY) minimumY = static_cast<float>(vertex->y);
+        if (vertex->y > maximumY) maximumY = static_cast<float>(vertex->y);
+    }
+
+    // Reserve space for node circles, edge labels and status tags.
+    const float left = m_canvas.left + 42.f;
+    const float right = m_canvas.left + m_canvas.width - 92.f;
+    const float top = m_canvas.top + 48.f;
+    const float bottom = m_canvas.top + m_canvas.height - 55.f;
+    float graphWidth = maximumX - minimumX;
+    float graphHeight = maximumY - minimumY;
+    float availableWidth = right - left;
+    float availableHeight = bottom - top;
+    float scaleX = graphWidth > 0.f ? availableWidth / graphWidth : 1.f;
+    float scaleY = graphHeight > 0.f ? availableHeight / graphHeight : 1.f;
+    m_graphScale = scaleX < scaleY ? scaleX : scaleY;
+    if (graphWidth == 0.f && graphHeight == 0.f)
+    {
+        m_graphScale = 1.f;
+    }
+    float fittedWidth = graphWidth * m_graphScale;
+    float fittedHeight = graphHeight * m_graphScale;
+    m_graphMinimum = sf::Vector2f(minimumX, minimumY);
+    m_graphOffset = sf::Vector2f(left + (availableWidth - fittedWidth) * 0.5f,
+        top + (availableHeight - fittedHeight) * 0.5f);
 }
 
 bool Renderer::contains(const IntArray* values, int value) const

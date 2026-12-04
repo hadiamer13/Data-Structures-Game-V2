@@ -106,7 +106,7 @@ std::string describeEventText(const AlgoEvent& event, const Graph* graph)
     }
     if (event.type == EventType::MIN_CUT)
     {
-        return "Demo minimum-cut capacity: " + std::to_string(event.value);
+        return "Minimum-cut capacity: " + std::to_string(event.value);
     }
     if (event.type == EventType::ORDER_EMIT)
     {
@@ -114,7 +114,7 @@ std::string describeEventText(const AlgoEvent& event, const Graph* graph)
     }
     if (event.type == EventType::DONE)
     {
-        return "Demo playback complete";
+        return "Algorithm finished";
     }
     return "Algorithm event " + std::to_string(event.type);
 }

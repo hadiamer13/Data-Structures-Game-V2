@@ -19,6 +19,7 @@ public:
 
 private:
     sf::Vector2f vertexPosition(int id) const;
+    void updateGraphTransform();
     bool contains(const IntArray* values, int value) const;
     sf::FloatRect m_canvas;
     const Graph* m_graph;
@@ -29,4 +30,7 @@ private:
     mutable sf::Text m_vertexStateLabels[32];
     int m_selectedVertex;
     int m_selectedEdge;
+    sf::Vector2f m_graphMinimum;
+    sf::Vector2f m_graphOffset;
+    float m_graphScale;
 };
