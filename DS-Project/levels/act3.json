@@ -1,0 +1,203 @@
+[
+  {
+    "id": "3.1",
+    "title": "Build the Tunnel",
+    "kind": "selection",
+    "algorithm": "kruskal",
+    "directed": false,
+    "source": 0,
+    "target": 4,
+    "mistakePenalty": 1,
+    "expectedCost": 0,
+    "vertices": [
+      {
+        "id": 0,
+        "label": "Vault",
+        "x": 120,
+        "y": 200
+      },
+      {
+        "id": 1,
+        "label": "Market",
+        "x": 280,
+        "y": 120
+      },
+      {
+        "id": 2,
+        "label": "Docks",
+        "x": 280,
+        "y": 300
+      },
+      {
+        "id": 3,
+        "label": "Harbor",
+        "x": 440,
+        "y": 120
+      },
+      {
+        "id": 4,
+        "label": "Pier",
+        "x": 440,
+        "y": 300
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "from": 0,
+        "to": 1,
+        "weight": 2,
+        "capacity": 0
+      },
+      {
+        "id": 1,
+        "from": 1,
+        "to": 2,
+        "weight": 3,
+        "capacity": 0
+      },
+      {
+        "id": 2,
+        "from": 0,
+        "to": 2,
+        "weight": 4,
+        "capacity": 0
+      },
+      {
+        "id": 3,
+        "from": 2,
+        "to": 3,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 4,
+        "from": 3,
+        "to": 4,
+        "weight": 5,
+        "capacity": 0
+      },
+      {
+        "id": 5,
+        "from": 1,
+        "to": 4,
+        "weight": 6,
+        "capacity": 0
+      },
+      {
+        "id": 6,
+        "from": 2,
+        "to": 4,
+        "weight": 3,
+        "capacity": 0
+      }
+    ]
+  },
+  {
+    "id": "3.2",
+    "title": "Power the District",
+    "kind": "selection",
+    "algorithm": "prim",
+    "directed": false,
+    "source": 0,
+    "target": 5,
+    "mistakePenalty": 1,
+    "expectedCost": 0,
+    "vertices": [
+      {
+        "id": 0,
+        "label": "Vault",
+        "x": 100,
+        "y": 200
+      },
+      {
+        "id": 1,
+        "label": "Market",
+        "x": 240,
+        "y": 120
+      },
+      {
+        "id": 2,
+        "label": "Docks",
+        "x": 240,
+        "y": 300
+      },
+      {
+        "id": 3,
+        "label": "Harbor",
+        "x": 400,
+        "y": 120
+      },
+      {
+        "id": 4,
+        "label": "Pier",
+        "x": 400,
+        "y": 300
+      },
+      {
+        "id": 5,
+        "label": "Airfield",
+        "x": 560,
+        "y": 200
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "from": 0,
+        "to": 1,
+        "weight": 4,
+        "capacity": 0
+      },
+      {
+        "id": 1,
+        "from": 0,
+        "to": 2,
+        "weight": 2,
+        "capacity": 0
+      },
+      {
+        "id": 2,
+        "from": 1,
+        "to": 2,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 3,
+        "from": 1,
+        "to": 3,
+        "weight": 5,
+        "capacity": 0
+      },
+      {
+        "id": 4,
+        "from": 2,
+        "to": 3,
+        "weight": 8,
+        "capacity": 0
+      },
+      {
+        "id": 5,
+        "from": 2,
+        "to": 4,
+        "weight": 10,
+        "capacity": 0
+      },
+      {
+        "id": 6,
+        "from": 3,
+        "to": 4,
+        "weight": 2,
+        "capacity": 0
+      },
+      {
+        "id": 7,
+        "from": 4,
+        "to": 5,
+        "weight": 6,
+        "capacity": 0
+      }
+    ]
+  }
+]

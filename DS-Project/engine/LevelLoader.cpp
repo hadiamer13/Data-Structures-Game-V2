@@ -17,6 +17,20 @@ namespace
         return false;
     }
 
+    // Reads a whole text file into *text. Returns false with an error if the file cannot be opened.
+    bool readTextFile(const std::string& path, std::string* text, std::string* errorOut)
+    {
+        std::ifstream file(path.c_str());
+        if (!file)
+        {
+            return setError(errorOut, "cannot open file '" + path + "'");
+        }
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+        *text = buffer.str();
+        return true;
+    }
+
     // Reads an integer field. Fails with the field name if it is missing or not an integer.
     bool readInt(const JsonValue* obj, const std::string& key, int* out, std::string* errorOut)
     {
@@ -275,7 +289,7 @@ namespace
         return true;
     }
 
-    // Reads all level fields from the root object and builds the graph. Fills out on success.
+    // Reads all level fields from one level object and builds its graph. Fills out on success.
     bool fillLevel(const JsonValue* root, LevelData* out, std::string* errorOut)
     {
         if (root->type() != JsonType::Object)
@@ -387,15 +401,64 @@ bool LevelLoader::loadFromText(const std::string& jsonText, LevelData* out, std:
 
 bool LevelLoader::loadFromFile(const std::string& path, LevelData* out, std::string* errorOut)
 {
-    std::ifstream file(path.c_str());
-    if (!file)
+    out->graph = nullptr;
+    std::string text;
+    if (!readTextFile(path, &text, errorOut))
     {
-        out->graph = nullptr;
-        return setError(errorOut, "cannot open file '" + path + "'");
+        return false;
     }
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    return loadFromText(buffer.str(), out, errorOut);
+    return loadFromText(text, out, errorOut);
+}
+
+bool LevelLoader::loadArrayFromText(const std::string& jsonText, LevelData** outLevels, int* outCount,
+    std::string* errorOut)
+{
+    *outLevels = nullptr;
+    *outCount = 0;
+
+    JsonParser parser;
+    JsonValue* root = nullptr;
+    int errorPos = kNull;
+    if (!parser.parse(jsonText, &root, &errorPos))
+    {
+        return setError(errorOut, parser.lastError());
+    }
+    if (root->type() != JsonType::Array)
+    {
+        delete root;
+        return setError(errorOut, "level file must be a JSON array of level objects");
+    }
+
+    int count = root->arraySize();
+    LevelData* levels = new LevelData[count]();
+    for (int i = 0; i < count; ++i)
+    {
+        levels[i].graph = nullptr;
+        if (!fillLevel(root->arrayAt(i), &levels[i], errorOut))
+        {
+            freeLevelArray(levels, count);
+            delete root;
+            return false;
+        }
+    }
+
+    delete root;
+    *outLevels = levels;
+    *outCount = count;
+    return true;
+}
+
+bool LevelLoader::loadArrayFromFile(const std::string& path, LevelData** outLevels, int* outCount,
+    std::string* errorOut)
+{
+    *outLevels = nullptr;
+    *outCount = 0;
+    std::string text;
+    if (!readTextFile(path, &text, errorOut))
+    {
+        return false;
+    }
+    return loadArrayFromText(text, outLevels, outCount, errorOut);
 }
 
 void LevelLoader::freeLevel(LevelData* level)
@@ -406,4 +469,17 @@ void LevelLoader::freeLevel(LevelData* level)
     }
     delete level->graph;
     level->graph = nullptr;
+}
+
+void LevelLoader::freeLevelArray(LevelData* levels, int count)
+{
+    if (levels == nullptr)
+    {
+        return;
+    }
+    for (int i = 0; i < count; ++i)
+    {
+        freeLevel(&levels[i]);
+    }
+    delete[] levels;
 }

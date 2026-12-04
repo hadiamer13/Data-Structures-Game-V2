@@ -151,14 +151,38 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="engine\Graph.cpp" />
+    <ClCompile Include="engine\Json.cpp" />
+    <ClCompile Include="engine\LevelLoader.cpp" />
+    <ClCompile Include="engine\MinHeap.cpp" />
+    <ClCompile Include="engine\Sorting.cpp" />
+    <ClCompile Include="engine\UnionFind.cpp" />
     <ClCompile Include="tests\test_containers.cpp" />
+    <ClCompile Include="tests\test_graph.cpp" />
+    <ClCompile Include="tests\test_json_loader.cpp" />
     <ClCompile Include="tests\test_main.cpp" />
+    <ClCompile Include="tests\test_utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="contracts\ActionResult.h" />
+    <ClInclude Include="contracts\AlgoEvent.h" />
+    <ClInclude Include="contracts\AlgoEventArray.h" />
+    <ClInclude Include="contracts\AlgoResult.h" />
+    <ClInclude Include="contracts\AlgoState.h" />
+    <ClInclude Include="contracts\PlayerAction.h" />
     <ClInclude Include="contracts\Types.h" />
     <ClInclude Include="contracts\Containers.h" />
     <ClInclude Include="contracts\Util.h" />
+    <ClInclude Include="engine\Graph.h" />
+    <ClInclude Include="engine\Json.h" />
+    <ClInclude Include="engine\LevelLoader.h" />
+    <ClInclude Include="engine\MinHeap.h" />
+    <ClInclude Include="engine\Sorting.h" />
+    <ClInclude Include="engine\UnionFind.h" />
     <ClInclude Include="third_party\doctest\doctest.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="contracts\LevelSchema.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

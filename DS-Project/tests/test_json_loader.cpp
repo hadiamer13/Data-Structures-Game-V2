@@ -1,4 +1,4 @@
-#include "doctest.h"
+#include "..\third_party\doctest\doctest.h"
 
 #include <string>
 

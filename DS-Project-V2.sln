@@ -1,9 +1,14 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DS-Project", "DS-Project\DS-Project.vcxproj", "{3F86C589-2148-4DF1-90E3-4731629809B0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{589A8456-B14B-4D41-AC21-B49BB859BC3E}"
+	ProjectSection(SolutionItems) = preProject
+		DS-Project\third_party\doctest\doctest.h = DS-Project\third_party\doctest\doctest.h
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
