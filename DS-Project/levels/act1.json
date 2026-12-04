@@ -1,0 +1,188 @@
+[
+  {
+    "id": "1.1",
+    "title": "Map the City",
+    "kind": "representation",
+    "algorithm": "traversal",
+    "directed": false,
+    "source": 1,
+    "target": 0,
+    "mistakePenalty": 1,
+    "expectedCost": 0,
+    "vertices": [
+      {
+        "id": 0,
+        "label": "Vault",
+        "x": 120,
+        "y": 200
+      },
+      {
+        "id": 1,
+        "label": "Market",
+        "x": 260,
+        "y": 120
+      },
+      {
+        "id": 2,
+        "label": "Docks",
+        "x": 260,
+        "y": 280
+      },
+      {
+        "id": 3,
+        "label": "Harbor",
+        "x": 420,
+        "y": 120
+      },
+      {
+        "id": 4,
+        "label": "Pier",
+        "x": 420,
+        "y": 280
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "from": 0,
+        "to": 1,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 1,
+        "from": 1,
+        "to": 2,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 2,
+        "from": 1,
+        "to": 3,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 3,
+        "from": 2,
+        "to": 4,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 4,
+        "from": 3,
+        "to": 4,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 5,
+        "from": 0,
+        "to": 2,
+        "weight": 1,
+        "capacity": 0
+      }
+    ]
+  },
+  {
+    "id": "1.2",
+    "title": "Scout the Districts",
+    "kind": "selection",
+    "algorithm": "traversal",
+    "directed": false,
+    "source": 0,
+    "target": 6,
+    "mistakePenalty": 1,
+    "expectedCost": 0,
+    "vertices": [
+      {
+        "id": 0,
+        "label": "Vault",
+        "x": 120,
+        "y": 200
+      },
+      {
+        "id": 1,
+        "label": "Market",
+        "x": 260,
+        "y": 120
+      },
+      {
+        "id": 2,
+        "label": "Docks",
+        "x": 260,
+        "y": 280
+      },
+      {
+        "id": 3,
+        "label": "Harbor",
+        "x": 420,
+        "y": 120
+      },
+      {
+        "id": 4,
+        "label": "Pier",
+        "x": 420,
+        "y": 200
+      },
+      {
+        "id": 5,
+        "label": "Quay",
+        "x": 560,
+        "y": 120
+      },
+      {
+        "id": 6,
+        "label": "Yard",
+        "x": 560,
+        "y": 280
+      }
+    ],
+    "edges": [
+      {
+        "id": 0,
+        "from": 0,
+        "to": 1,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 1,
+        "from": 1,
+        "to": 2,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 2,
+        "from": 2,
+        "to": 0,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 3,
+        "from": 3,
+        "to": 4,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 4,
+        "from": 4,
+        "to": 5,
+        "weight": 1,
+        "capacity": 0
+      },
+      {
+        "id": 5,
+        "from": 4,
+        "to": 6,
+        "weight": 1,
+        "capacity": 0
+      }
+    ]
+  }
+]
