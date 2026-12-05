@@ -151,17 +151,37 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="engine\algorithms\BellmanFord.cpp" />
+    <ClCompile Include="engine\algorithms\Bipartite.cpp" />
+    <ClCompile Include="engine\algorithms\CutVertices.cpp" />
+    <ClCompile Include="engine\algorithms\MaxFlow.cpp" />
+    <ClCompile Include="engine\algorithms\ShortestPath.cpp" />
+    <ClCompile Include="engine\algorithms\SpanningTree.cpp" />
+    <ClCompile Include="engine\algorithms\TopoSort.cpp" />
+    <ClCompile Include="engine\algorithms\Traversal.cpp" />
+    <ClCompile Include="engine\algorithms\Validator.cpp" />
     <ClCompile Include="engine\Graph.cpp" />
     <ClCompile Include="engine\Json.cpp" />
     <ClCompile Include="engine\LevelLoader.cpp" />
     <ClCompile Include="engine\MinHeap.cpp" />
     <ClCompile Include="engine\Sorting.cpp" />
     <ClCompile Include="engine\UnionFind.cpp" />
+    <ClCompile Include="game\LevelManager.cpp" />
+    <ClCompile Include="game\ScoreManager.cpp" />
+    <ClCompile Include="tests\test_bellman_ford.cpp" />
     <ClCompile Include="tests\test_containers.cpp" />
+    <ClCompile Include="tests\test_cut_vertices.cpp" />
     <ClCompile Include="tests\test_graph.cpp" />
     <ClCompile Include="tests\test_json_loader.cpp" />
     <ClCompile Include="tests\test_main.cpp" />
+    <ClCompile Include="tests\test_max_flow.cpp" />
+    <ClCompile Include="tests\test_score_manager.cpp" />
+    <ClCompile Include="tests\test_shortest_path.cpp" />
+    <ClCompile Include="tests\test_spanning_tree.cpp" />
+    <ClCompile Include="tests\test_topo_bipartite.cpp" />
+    <ClCompile Include="tests\test_traversal.cpp" />
     <ClCompile Include="tests\test_utils.cpp" />
+    <ClCompile Include="tests\test_validator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="contracts\ActionResult.h" />
@@ -173,12 +193,23 @@
     <ClInclude Include="contracts\Types.h" />
     <ClInclude Include="contracts\Containers.h" />
     <ClInclude Include="contracts\Util.h" />
+    <ClInclude Include="engine\algorithms\BellmanFord.h" />
+    <ClInclude Include="engine\algorithms\Bipartite.h" />
+    <ClInclude Include="engine\algorithms\CutVertices.h" />
+    <ClInclude Include="engine\algorithms\MaxFlow.h" />
+    <ClInclude Include="engine\algorithms\ShortestPath.h" />
+    <ClInclude Include="engine\algorithms\SpanningTree.h" />
+    <ClInclude Include="engine\algorithms\TopoSort.h" />
+    <ClInclude Include="engine\algorithms\Traversal.h" />
+    <ClInclude Include="engine\algorithms\Validator.h" />
     <ClInclude Include="engine\Graph.h" />
     <ClInclude Include="engine\Json.h" />
     <ClInclude Include="engine\LevelLoader.h" />
     <ClInclude Include="engine\MinHeap.h" />
     <ClInclude Include="engine\Sorting.h" />
     <ClInclude Include="engine\UnionFind.h" />
+    <ClInclude Include="game\LevelManager.h" />
+    <ClInclude Include="game\ScoreManager.h" />
     <ClInclude Include="third_party\doctest\doctest.h" />
   </ItemGroup>
   <ItemGroup>
