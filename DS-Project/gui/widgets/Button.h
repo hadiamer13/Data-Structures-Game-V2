@@ -1,0 +1,29 @@
+#pragma once
+
+#include <SFML/Graphics.hpp>
+
+#include "./NineSlice.h"
+
+class Button
+{
+public:
+    Button();
+    void init(const sf::Font& font, const sf::String& label, sf::Vector2f center,
+        sf::Vector2f size, void (*callback)(void*), void* context);
+    void handleEvent(const sf::Event& event, const sf::RenderWindow& window);
+    void update(float dt);
+    void draw(sf::RenderTarget& target) const;
+    void setLabel(const sf::String& label);
+    void setEnabled(bool enabled);
+    void setFrame(const sf::Texture* texture);
+
+private:
+    void activate();
+    sf::RectangleShape m_body;
+    sf::Text m_text;
+    NineSlice m_frame;
+    void (*m_callback)(void*);
+    void* m_context;
+    bool m_hovered;
+    bool m_enabled;
+};

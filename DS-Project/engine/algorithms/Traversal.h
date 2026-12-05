@@ -48,9 +48,24 @@ public:
     // Returns the index of the first live entry in state->queue. Entries before it were already dequeued.
     int queueHead() const;
 
+    // Returns the queued vertices that may be selected next.
+    int candidateCount() const;
+
+    // Returns the i-th queued vertex that may be selected next.
+    bool candidateAt(int i, int* outId) const;
+
+    // Returns the only valid next BFS vertex.
+    bool bestChoices(IntArray* out) const;
+
+    // Removes the selected next vertex from the queue and makes it current.
+    bool applyChoice(int vertex);
+
 private:
     // Dequeues the next vertex and emits POP. Emits DONE and returns false if the queue is empty.
     bool popNext();
+
+    // Removes the next queue entry and marks it current.
+    void dequeueFront();
 
     // Examines the next edge of the current vertex and discovers its neighbour if unvisited.
     void examineEdge();
@@ -95,6 +110,18 @@ public:
 
     // Returns the DFS parent of a vertex, or kNull for the source or an unreached vertex.
     int parentOf(int vertex) const;
+
+    // Returns the unvisited neighbours available from the top of the DFS stack.
+    int candidateCount() const;
+
+    // Returns the i-th available neighbour in adjacency-list order.
+    bool candidateAt(int i, int* outId) const;
+
+    // Copies every currently available DFS neighbour to out.
+    bool bestChoices(IntArray* out) const;
+
+    // Visits a legal neighbour selected by the player.
+    bool applyChoice(int vertex);
 
 private:
     // Pushes a vertex onto the stack stored in state->stack.
