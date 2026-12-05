@@ -1,6 +1,6 @@
 ﻿# Vault Heist: The Escape Network (Deliverable 2)
 
-This checkout contains the Deliverable 2 GUI. The GUI currently runs in **DEMO MODE**: it uses the D2 `Graph`, `AlgoState`, `AlgoEvent`, and `PlayerAction` contracts with an isolated set of canned graph/state/event data. The repository does not yet expose a `GameSession` action API or algorithm-produced state/results, so demo playback is not algorithm execution or correctness evidence.
+This is the Deliverable 2 C++17/SFML game. It loads ten predefined missions from `DS-Project/levels/`, runs the production algorithms through `GameSession`, and displays live algorithm state, events, validation, heat, mistakes, stars, and results.
 
 ## Local build used in this workspace
 
@@ -24,11 +24,11 @@ The project context specifies SFML 2.6.1 and MinGW for the prescribed shared too
 ## Controls
 
 - Main menu: Start Campaign, Instructions, Exit.
-- Campaign: choose one of the ten missions across five acts.
+- Campaign: choose among ten missions across five acts. Normal progression unlocks missions in order; the `DEBUG UNLOCKS` control temporarily opens every mission for testing.
 - Briefing: Enter Mission or return to Campaign.
-- Level: Run plays the canned event sequence, Step advances one event, Restart resets the demo, and clicking a vertex/edge records a demo selection.
-- Escape returns to the preceding screen.
-- Demo Result appears after the canned event sequence reaches its end. Its sample outcome and stars are illustrative and are not validated game results.
+- Level: Run executes the algorithm to completion, Step advances the next algorithm state or player decision, and Restart resets the mission. Select vertices or edges as requested by the mission. Press `D` in Mission 1.2 to switch between BFS and DFS.
+- Result: review the validated outcome, stars, heat, mistakes, and available algorithm result; replay the mission or return to Campaign.
+- Press `Escape` to leave the active screen using its available back or replay action.
 
 ## GUI files
 

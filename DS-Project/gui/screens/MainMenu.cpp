@@ -31,9 +31,10 @@ MainMenu::MainMenu(AppContext* context)
         m_subtitle.getLocalBounds().top + m_subtitle.getLocalBounds().height / 2.f);
     m_subtitle.setPosition(Theme::WindowWidth / 2.f, 151.f);
     m_instructions.setFont(context->assets->font());
-    m_instructions.setString("Run completes the demo playback. Step advances one state.\n"
-        "Restart returns to the initial demo state. Select vertices or edges when prompted.\n"
-        "ESC returns to the previous screen. Demo data is not algorithm output.");
+    m_instructions.setString("Run executes the algorithm. Step advances one state.\n"
+        "Restart resets the mission. Select vertices or edges as prompted.\n"
+        "On Mission 1.2, press D to switch between BFS and DFS.\n"
+        "Press ESC to back out of the current screen.");
     m_instructions.setCharacterSize(18);
     m_instructions.setFillColor(Theme::Text);
     m_instructions.setPosition(266.f, 555.f);

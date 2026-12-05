@@ -1,14 +1,15 @@
 # Vault Heist: Deliverable 2 GUI Implementation Plan
 
-This document records the current D2 implementation. Deliverable 1 was used as a read-only visual reference; the D1 font, backgrounds, and UI ornaments remain copied into D2. The GUI now uses D2 campaign JSON, algorithm implementations, validators, scoring, and the existing action/result contracts. The old hard-coded `DemoFixture` and its canned events have been removed.
+This document records the current D2 implementation. Deliverable 1 was used as a read-only visual reference; the D1 font, backgrounds, and UI ornaments remain copied into D2. The GUI uses D2 campaign JSON, production algorithm implementations, validators, scoring, and the existing action/result contracts.
 
 ## Verified integration
 
 - `GameSession` is the GUI-to-game bridge added in D2 because the merged backend did not include a session facade. It accepts the existing `PlayerAction` and returns the existing `ActionResult`; frozen contracts were not modified.
 - `LevelManager` loads the ten levels from `DS-Project/levels/act1.json` through `act5.json` and tracks sequential unlock/completion in memory.
 - `GameSession` initializes the existing algorithm classes, exposes their live `Graph`/`AlgoState`, forwards real events, validates results, and reports heat, mistakes, stars, and messages.
+- The latest `main` merge's traversal choice interface is implemented by the existing traversal source and used by `GameSession`; the GUI project builds production backend sources while test entry points remain in the separate test build.
 - D1 visual styling and screen geometry were retained. The briefing objective text wraps at measured font width within the current panel.
-- No GUI test files were added. The Release x64 application builds and launches. Desktop automation denied access to the SFML window, so screen rendering and mouse-driven flows could not be visually verified here.
+- No GUI test files were added. The Release x64 application builds and launches. Campaign and gameplay screens have been visually inspected; this update's menu-instruction copy was build-verified.
 
 ## Phase 1: Window and visual foundation — implemented; launch verified
 
@@ -63,7 +64,7 @@ This document records the current D2 implementation. Deliverable 1 was used as a
 
 | File | Notes |
 |---|---|
-| `DS-Project/gui/screens/ResultScreen.h`, `DS-Project/gui/screens/ResultScreen.cpp` | Uses session validation, actual stars/heat/mistakes, and available algorithm output; removes illustrative demo results. |
+| `DS-Project/gui/screens/ResultScreen.h`, `DS-Project/gui/screens/ResultScreen.cpp` | Uses session validation, actual stars/heat/mistakes, and available algorithm output. |
 | `DS-Project/DS-Project.vcxproj` | Registers `MissionCatalog.cpp`, `GameSession.cpp`, and all production engine/game sources; excludes standalone test mains. |
 | `GUI_Implementation_Plan.md` | This progress record. |
 
