@@ -1,6 +1,6 @@
 #include "./Validator.h"
 
-#include "./UnionFind.h"
+#include "../UnionFind.h"
 
 namespace
 {

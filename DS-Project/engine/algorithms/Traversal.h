@@ -111,6 +111,18 @@ public:
     // Returns the DFS parent of a vertex, or kNull for the source or an unreached vertex.
     int parentOf(int vertex) const;
 
+    // Returns the unvisited neighbours available from the top of the DFS stack.
+    int candidateCount() const;
+
+    // Returns the i-th available neighbour in adjacency-list order.
+    bool candidateAt(int i, int* outId) const;
+
+    // Copies every currently available DFS neighbour to out.
+    bool bestChoices(IntArray* out) const;
+
+    // Visits a legal neighbour selected by the player.
+    bool applyChoice(int vertex);
+
 private:
     // Pushes a vertex onto the stack stored in state->stack.
     void pushStack(int vertex);
