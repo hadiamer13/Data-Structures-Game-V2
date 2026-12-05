@@ -26,12 +26,14 @@ private:
     static void onBannerClick(void* context);
     static void onBackClick(void* context);
     static void onStartClick(void* context);
+    static void onDebugClick(void* context);
 
     void setAct(int act);
     void setSelected(int slot);
     void onBannerClicked(int slot);
     void onBack();
     void onStart();
+    void onDebugToggle();
     void refreshInfo();
     void buildArrow(sf::ConvexShape& shape, bool left, float x, float y);
     void buildStars(float x, float y);
@@ -68,5 +70,6 @@ private:
     sf::Text m_bestLabel;
     sf::ConvexShape m_stars[3];
     Button m_start;
+    Button m_debug;
     Button m_back;
 };

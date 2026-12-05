@@ -16,6 +16,7 @@ struct AppContext
     void (*requestScreen)(void*, int);
     int selectedMission;
     int completedStars[10];
+    bool debugUnlockAll;
     LevelManager* levels;
     GameSession* session;
     const std::string* levelLoadError;

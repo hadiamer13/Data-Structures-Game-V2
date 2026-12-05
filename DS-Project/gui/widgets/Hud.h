@@ -8,7 +8,7 @@ public:
     Hud();
     void init(const sf::Font& font);
     void setMission(const sf::String& mission);
-    void setValues(int heat, int mistakes, const sf::String& status);
+    void setValues(int heat, int mistakes, int mistakeTotal, const sf::String& status);
     void draw(sf::RenderTarget& target) const;
 
 private:
@@ -17,4 +17,6 @@ private:
     sf::Text m_heat;
     sf::Text m_mistakes;
     sf::Text m_status;
+    sf::RectangleShape m_alarmTrack;
+    sf::RectangleShape m_alarmFill;
 };

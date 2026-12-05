@@ -166,7 +166,14 @@ bool LevelManager::isUnlocked(int index) const
     {
         return true;
     }
-    return m_completed[index - 1];
+    for (int previous = 0; previous < index; ++previous)
+    {
+        if (!m_completed[previous])
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 int LevelManager::completedCount() const

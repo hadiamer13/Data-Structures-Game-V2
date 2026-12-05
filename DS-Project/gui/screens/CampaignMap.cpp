@@ -157,6 +157,10 @@ CampaignMap::CampaignMap(AppContext* context)
     m_start.init(font, "Start", sf::Vector2f(1035.f, 661.f),
         sf::Vector2f(220.f, 56.f), onStartClick, this);
     m_start.setFrame(&context->assets->buttonFrame());
+    m_debug.init(font, context->debugUnlockAll ? "DEBUG UNLOCKS: ON" : "DEBUG UNLOCKS: OFF",
+        sf::Vector2f(775.f, 661.f),
+        sf::Vector2f(250.f, 56.f), onDebugClick, this);
+    m_debug.setFrame(&context->assets->buttonFrame());
     m_back.init(font, "Back", sf::Vector2f(108.f, tabY),
         sf::Vector2f(150.f, 42.f), onBackClick, this);
     m_back.setFrame(&context->assets->buttonFrame());
@@ -227,7 +231,8 @@ void CampaignMap::setAct(int act)
     for (int slot = 0; slot < MissionsPerAct; ++slot)
     {
         int missionIndex = m_act * MissionsPerAct + slot;
-        bool unlocked = m_context->levels != nullptr && m_context->levels->isUnlocked(missionIndex);
+        bool unlocked = m_context->debugUnlockAll ||
+            (m_context->levels != nullptr && m_context->levels->isUnlocked(missionIndex));
         m_banners[slot].setState(m_context->completedStars[missionIndex], unlocked);
     }
     setSelected(0);
@@ -270,7 +275,8 @@ void CampaignMap::refreshInfo()
     {
         m_status.setString("CLEARED");
     }
-    else if (m_context->levels == nullptr || !m_context->levels->isUnlocked(missionIndex))
+    else if (!m_context->debugUnlockAll &&
+        (m_context->levels == nullptr || !m_context->levels->isUnlocked(missionIndex)))
     {
         m_status.setString("LOCKED");
     }
@@ -305,6 +311,11 @@ void CampaignMap::onStartClick(void* context)
     static_cast<CampaignMap*>(context)->onStart();
 }
 
+void CampaignMap::onDebugClick(void* context)
+{
+    static_cast<CampaignMap*>(context)->onDebugToggle();
+}
+
 void CampaignMap::onBannerClicked(int slot)
 {
     if (slot == m_selected)
@@ -326,12 +337,27 @@ void CampaignMap::onStart()
 {
     int missionIndex = m_act * MissionsPerAct + m_selected;
     if (MissionCatalog::missionAt(missionIndex) == nullptr || m_context->levels == nullptr ||
-        !m_context->levels->isUnlocked(missionIndex) || m_context->levels->levelAt(missionIndex) == nullptr)
+        (!m_context->debugUnlockAll && !m_context->levels->isUnlocked(missionIndex)) ||
+        m_context->levels->levelAt(missionIndex) == nullptr)
     {
         return;
     }
     m_context->selectedMission = missionIndex;
     m_context->requestScreen(m_context->uiManager, ScreenId::Briefing);
+}
+
+void CampaignMap::onDebugToggle()
+{
+    m_context->debugUnlockAll = !m_context->debugUnlockAll;
+    m_debug.setLabel(m_context->debugUnlockAll ? "DEBUG UNLOCKS: ON" : "DEBUG UNLOCKS: OFF");
+    for (int slot = 0; slot < MissionsPerAct; ++slot)
+    {
+        int missionIndex = m_act * MissionsPerAct + slot;
+        bool unlocked = m_context->debugUnlockAll ||
+            (m_context->levels != nullptr && m_context->levels->isUnlocked(missionIndex));
+        m_banners[slot].setState(m_context->completedStars[missionIndex], unlocked);
+    }
+    refreshInfo();
 }
 
 void CampaignMap::handleEvent(const sf::Event& event)
@@ -413,6 +439,7 @@ void CampaignMap::handleEvent(const sf::Event& event)
     }
     m_start.handleEvent(event, *m_context->window);
     m_back.handleEvent(event, *m_context->window);
+    m_debug.handleEvent(event, *m_context->window);
 }
 
 void CampaignMap::update(float dt)
@@ -422,6 +449,7 @@ void CampaignMap::update(float dt)
         m_banners[i].update(dt);
     }
     m_start.update(dt);
+    m_debug.update(dt);
     m_back.update(dt);
 
     for (int act = 0; act < ActCount; ++act)
@@ -488,4 +516,5 @@ void CampaignMap::draw(sf::RenderWindow& window)
         window.draw(m_stars[star]);
     }
     m_start.draw(window);
+    m_debug.draw(window);
 }

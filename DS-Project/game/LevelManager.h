@@ -40,7 +40,7 @@ public:
     // Marks the level at index as completed. Out-of-range indices are ignored.
     void markCompleted(int index);
 
-    // Returns true if the level at index may be played: index 0 always, others after the previous level.
+    // Returns true if the level at index may be played: index 0 always, others after every earlier level.
     bool isUnlocked(int index) const;
 
     // Returns the number of completed levels.

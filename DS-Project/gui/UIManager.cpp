@@ -18,6 +18,7 @@ UIManager::UIManager()
     m_context.uiManager = this;
     m_context.requestScreen = requestScreenThunk;
     m_context.selectedMission = 0;
+    m_context.debugUnlockAll = false;
     m_context.levels = &m_levels;
     m_context.session = &m_session;
     m_context.levelLoadError = &m_levelLoadError;

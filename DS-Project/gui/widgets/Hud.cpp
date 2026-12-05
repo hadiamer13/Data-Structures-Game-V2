@@ -53,6 +53,14 @@ Hud::Hud()
     m_panel.setFillColor(Theme::Panel);
     m_panel.setOutlineColor(Theme::PanelLine);
     m_panel.setOutlineThickness(2.f);
+    m_alarmTrack.setPosition(250.f, 91.f);
+    m_alarmTrack.setSize(sf::Vector2f(220.f, 7.f));
+    m_alarmTrack.setFillColor(sf::Color(65, 13, 18));
+    m_alarmTrack.setOutlineColor(sf::Color(210, 42, 50));
+    m_alarmTrack.setOutlineThickness(1.5f);
+    m_alarmFill.setPosition(251.f, 92.f);
+    m_alarmFill.setSize(sf::Vector2f(0.f, 5.f));
+    m_alarmFill.setFillColor(sf::Color(210, 42, 50));
 }
 
 void Hud::init(const sf::Font& font)
@@ -86,10 +94,30 @@ void Hud::setMission(const sf::String& mission)
     m_mission.setLineSpacing(spacing);
 }
 
-void Hud::setValues(int heat, int mistakes, const sf::String& status)
+void Hud::setValues(int heat, int mistakes, int mistakeTotal, const sf::String& status)
 {
     m_heat.setString("Heat: " + std::to_string(heat));
-    m_mistakes.setString("Mistakes: " + std::to_string(mistakes));
+    if (mistakeTotal > 0)
+    {
+        m_mistakes.setString("Mistakes: " + std::to_string(mistakes) + " / " +
+            std::to_string(mistakeTotal));
+        float ratio = static_cast<float>(mistakes) / static_cast<float>(mistakeTotal);
+        if (ratio > 1.f)
+        {
+            ratio = 1.f;
+        }
+        m_alarmFill.setSize(sf::Vector2f(218.f * ratio, 5.f));
+    }
+    else
+    {
+        m_mistakes.setString("Mistakes: " + std::to_string(mistakes));
+        float width = static_cast<float>(mistakes) * 22.f;
+        if (width > 218.f)
+        {
+            width = 218.f;
+        }
+        m_alarmFill.setSize(sf::Vector2f(width, 5.f));
+    }
     unsigned size = 17;
     float spacing = 1.08f;
     m_status.setString(TextFit::fit(*m_status.getFont(), status, 17, 9,
@@ -104,5 +132,7 @@ void Hud::draw(sf::RenderTarget& target) const
     target.draw(m_mission);
     target.draw(m_heat);
     target.draw(m_mistakes);
+    target.draw(m_alarmTrack);
+    target.draw(m_alarmFill);
     target.draw(m_status);
 }

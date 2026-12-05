@@ -257,7 +257,9 @@ void LevelScreen::refreshFeedback(const ActionResult& result)
         return;
     }
     setContainedText(&m_selection, m_context->session->message(), 1150.f, 34.f, 15, 9);
-    m_hud.setValues(result.heat, result.mistakes, m_context->session->message());
+    int mistakeTotal = m_context->session->level() != nullptr &&
+        m_context->session->level()->kind != MissionKind::Route ? 3 : 0;
+    m_hud.setValues(result.heat, result.mistakes, mistakeTotal, m_context->session->message());
     if (result.events != nullptr && m_context->session->graph() != nullptr)
     {
         for (int i = 0; i < result.events->size(); ++i)
