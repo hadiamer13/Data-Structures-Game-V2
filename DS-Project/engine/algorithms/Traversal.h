@@ -48,27 +48,27 @@ public:
     // Returns the index of the first live entry in state->queue. Entries before it were already dequeued.
     int queueHead() const;
 
-    // Returns the queued vertices that may be selected next.
+    // Returns the number of queued vertices still waiting to be dequeued.
     int candidateCount() const;
 
-    // Returns the i-th queued vertex that may be selected next.
+    // Returns the queued vertex at position i among the waiting ones (0 is the front). Returns false if out of range.
     bool candidateAt(int i, int* outId) const;
 
-    // Returns the only valid next BFS vertex.
+    // Fills out with the only legal choice for a selection mission: the queue front. Returns false if the queue is empty.
     bool bestChoices(IntArray* out) const;
 
-    // Removes the selected next vertex from the queue and makes it current.
+    // Accepts vertex as the next dequeued vertex if it is the queue front. Returns false if it is not legal.
     bool applyChoice(int vertex);
 
 private:
     // Dequeues the next vertex and emits POP. Emits DONE and returns false if the queue is empty.
     bool popNext();
 
-    // Removes the next queue entry and marks it current.
-    void dequeueFront();
-
     // Examines the next edge of the current vertex and discovers its neighbour if unvisited.
     void examineEdge();
+
+    // Dequeues the front vertex and makes it the current vertex, the same way popNext does.
+    void dequeueFront();
 
     const Graph* m_graph;
     AlgoState* m_state;
