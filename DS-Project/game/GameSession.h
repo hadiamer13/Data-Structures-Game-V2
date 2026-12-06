@@ -45,16 +45,12 @@ public:
     int optionCount() const;
     std::string optionLabel(int index) const;
 
-    // Short line saying what to do next.
     std::string goalText() const;
 
-    // The current legal choices, by name, or an empty string when there are none to list.
     std::string legalChoicesText() const;
 
-    // Where to click and where not to click for this mission.
     std::string clickHelpText() const;
 
-    // Fills out with the choices the player may click now. outEdges is true for street missions.
     bool legalChoices(IntArray* out, bool* outEdges) const;
 
 private:
@@ -117,7 +113,6 @@ private:
     std::string m_options[kOptionSlots];
     std::string m_prompt;
 
-    // Identification missions (5.1, 5.2): correct answers from a silent run, and the player's marks so far.
     IntArray m_truthVertices;
     IntArray m_truthEdges;
     IntArray m_foundVertices;

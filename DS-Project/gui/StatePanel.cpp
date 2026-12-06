@@ -7,7 +7,6 @@
 
 namespace
 {
-    // Mission indices in MissionCatalog order.
     inline const int MissionRepresentation = 0;
     inline const int MissionTraversal = 1;
     inline const int MissionDijkstra = 2;
@@ -35,7 +34,6 @@ namespace
         return nameOf(graph, edge->from) + "-" + nameOf(graph, edge->to);
     }
 
-    // Lists the vertex names stored in values[from .. to). Empty ranges read "none".
     std::string namesInRange(const Graph* graph, const IntArray& values, int from, int to)
     {
         std::string text;
@@ -87,7 +85,6 @@ namespace
         return text.empty() ? std::string("none") : text;
     }
 
-    // Adds one "Label: value" row. Rows are separated by a single line break.
     void addRow(std::string* content, const std::string& label, const std::string& value)
     {
         if (!content->empty())
@@ -154,7 +151,6 @@ namespace
 
         if (missionIndex == MissionTraversal)
         {
-            // DFS keeps its live stack in state.stack; BFS never pushes there, so it shows the live queue.
             if (state.stack.size() > 0)
             {
                 addRow(&content, "Stack (top last)",
@@ -282,8 +278,6 @@ void StatePanel::refresh(int missionIndex, const AlgoState& state, const Graph* 
         content = algorithmText(missionIndex, state, graph);
     }
 
-    // Line spacing starts at 1.15 and only drops if the text would not fit.
-    // Font size never goes below 12, so text is not shrunk into an unreadable block.
     unsigned size = 15;
     float spacing = 1.15f;
     float available = m_panel.getSize().y - 73.f;

@@ -12,7 +12,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -21,7 +20,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -38,7 +36,6 @@ namespace
 
 TEST_CASE("BellmanFord: negative edge without a negative cycle gives the shorter route")
 {
-    // 0->1 (4), 1->2 (-2), 0->2 (3). Route 0-1-2 costs 2, direct route costs 3.
     Graph g;
     g.init(3, true);
     addVertices(&g, 3);
@@ -72,7 +69,6 @@ TEST_CASE("BellmanFord: negative edge without a negative cycle gives the shorter
 
 TEST_CASE("BellmanFord: negative cycle reachable from the source is reported")
 {
-    // 0->1 (1), 1->2 (-3), 2->1 (1). Cycle 1-2-1 has total weight -2.
     Graph g;
     g.init(3, true);
     addVertices(&g, 3);
@@ -98,7 +94,6 @@ TEST_CASE("BellmanFord: negative cycle reachable from the source is reported")
 
 TEST_CASE("BellmanFord: negative cycle unreachable from the source is not reported")
 {
-    // 0->1 (5). Separate cycle 2->3 (-1), 3->2 (-1) is not reachable from 0.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);

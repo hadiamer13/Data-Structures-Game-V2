@@ -7,7 +7,6 @@
 
 namespace
 {
-    // Stores a message in *errorOut when the caller asks for it. Always returns false.
     bool setError(std::string* errorOut, const std::string& message)
     {
         if (errorOut != nullptr)
@@ -17,7 +16,6 @@ namespace
         return false;
     }
 
-    // Reads a whole text file into *text. Returns false with an error if the file cannot be opened.
     bool readTextFile(const std::string& path, std::string* text, std::string* errorOut)
     {
         std::ifstream file(path.c_str());
@@ -31,7 +29,6 @@ namespace
         return true;
     }
 
-    // Reads an integer field. Fails with the field name if it is missing or not an integer.
     bool readInt(const JsonValue* obj, const std::string& key, int* out, std::string* errorOut)
     {
         JsonValue* value = obj->findKey(key);
@@ -47,7 +44,6 @@ namespace
         return true;
     }
 
-    // Reads a string field. Fails with the field name if it is missing or not a string.
     bool readString(const JsonValue* obj, const std::string& key, std::string* out, std::string* errorOut)
     {
         JsonValue* value = obj->findKey(key);
@@ -63,7 +59,6 @@ namespace
         return true;
     }
 
-    // Reads a boolean field. Fails with the field name if it is missing or not a boolean.
     bool readBool(const JsonValue* obj, const std::string& key, bool* out, std::string* errorOut)
     {
         JsonValue* value = obj->findKey(key);
@@ -79,7 +74,6 @@ namespace
         return true;
     }
 
-    // Reads an array field. Fails with the field name if it is missing or not an array.
     bool readArray(const JsonValue* obj, const std::string& key, const JsonValue** out, std::string* errorOut)
     {
         JsonValue* value = obj->findKey(key);
@@ -95,7 +89,6 @@ namespace
         return true;
     }
 
-    // Maps a kind name from the level file to a MissionKind value.
     bool mapKind(const std::string& name, int* out)
     {
         if (name == "representation")
@@ -131,7 +124,6 @@ namespace
         return false;
     }
 
-    // Maps an algorithm name from the level file to an AlgoName value.
     bool mapAlgorithm(const std::string& name, int* out)
     {
         if (name == "traversal")
@@ -182,7 +174,6 @@ namespace
         return false;
     }
 
-    // Maps a question type name from the level file to a QuestionType value.
     bool mapQuestionType(const std::string& name, int* out)
     {
         if (name == "degree")
@@ -203,7 +194,6 @@ namespace
         return false;
     }
 
-    // Reads the optional "questions" array. Vertex ids are checked against the built graph.
     bool readQuestions(const JsonValue* root, const Graph* graph, LevelData* level, std::string* errorOut)
     {
         level->questionCount = 0;
@@ -275,7 +265,6 @@ namespace
         return true;
     }
 
-    // Builds the graph from the vertex and edge arrays. Checks ids, order and ranges.
     bool buildGraph(const JsonValue* verticesJson, const JsonValue* edgesJson, bool directed,
         Graph* graph, std::string* errorOut)
     {
@@ -382,7 +371,6 @@ namespace
         return true;
     }
 
-    // Reads all level fields from one level object and builds its graph. Fills out on success.
     bool fillLevel(const JsonValue* root, LevelData* out, std::string* errorOut)
     {
         if (root->type() != JsonType::Object)

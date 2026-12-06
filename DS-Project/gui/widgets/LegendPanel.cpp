@@ -7,7 +7,6 @@
 
 namespace
 {
-    // The first word of each entry is the exact label the renderer or HUD draws.
     std::string legendText()
     {
         std::string text;

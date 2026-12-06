@@ -18,7 +18,6 @@
 
 class LevelScreen;
 
-// Passes the option index to the callback of one answer button.
 struct LevelOptionContext
 {
     LevelScreen* owner;
@@ -74,12 +73,10 @@ private:
     bool m_optionVisible[kOptionButtons];
     HowToPlayOverlay m_tutorial;
 
-    // Copy of the session state with the player's correct marks added. Used only for drawing 5.1 and 5.2.
     AlgoState m_viewState;
     IntArray m_markedVertices;
     IntArray m_markedEdges;
 
-    // Streets the player may click now (Kruskal and Prim). Drawn in blue.
     IntArray m_candidateEdges;
 
     float m_finishTimer;

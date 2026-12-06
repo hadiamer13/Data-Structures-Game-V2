@@ -18,12 +18,10 @@ namespace
     inline const unsigned kBodyMinSize = 12;
     inline const float kButtonOffsetY = 202.f;
 
-    // Fixed panel corners, tried in order. The one with the least overlap on the highlight wins.
     inline const int kCandidateCount = 4;
     inline const float kCandidateX[4] = { 40.f, 720.f, 40.f, 720.f };
     inline const float kCandidateY[4] = { 140.f, 140.f, 380.f, 380.f };
 
-    // Area where two rectangles overlap, or 0 if they do not.
     float overlapArea(const sf::FloatRect& a, const sf::FloatRect& b)
     {
         float left = maxF(a.left, b.left);

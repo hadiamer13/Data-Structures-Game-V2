@@ -8,7 +8,6 @@
 
 namespace
 {
-    // Three vertices in order, as a JSON array.
     std::string threeVertices()
     {
         return "[{\"id\":0,\"label\":\"A\",\"x\":0,\"y\":0},"
@@ -16,15 +15,12 @@ namespace
             "{\"id\":2,\"label\":\"C\",\"x\":2,\"y\":0}]";
     }
 
-    // Two edges, one with an explicit capacity and one with the default.
     std::string twoEdges()
     {
         return "[{\"id\":0,\"from\":0,\"to\":1,\"weight\":4},"
             "{\"id\":1,\"from\":1,\"to\":2,\"weight\":-2,\"capacity\":5}]";
     }
 
-    // Builds a complete level text. kindField and algorithmField include their trailing comma,
-    // or are empty, so tests can leave a field out.
     std::string makeLevel(const std::string& kindField, const std::string& algorithmField,
         const std::string& vertices, const std::string& edges)
     {
@@ -33,8 +29,6 @@ namespace
             "\"expectedCost\":6,\"vertices\":" + vertices + ",\"edges\":" + edges + "}";
     }
 }
-
-// ---------------------------------------------------------------- JSON parser
 
 TEST_CASE("Json: empty object parses to an object with no members")
 {
@@ -118,7 +112,6 @@ TEST_CASE("Json: negative integer -7 parses to -7")
 
 TEST_CASE("Json: missing colon fails with the correct position and message")
 {
-    // Text: {"a" 1}   The colon should be at index 4 and the error at index 5.
     JsonParser parser;
     JsonValue* root = nullptr;
     int errPos = kNull;
@@ -208,8 +201,6 @@ TEST_CASE("Json: string escapes \\\" \\\\ \\n \\t are decoded")
     CHECK(root->arrayAt(0)->stringValue() == std::string("a\"b\\c\nd\te"));
     delete root;
 }
-
-// ---------------------------------------------------------------- Level loader
 
 TEST_CASE("LevelLoader: a valid level loads with the correct counts and fields")
 {

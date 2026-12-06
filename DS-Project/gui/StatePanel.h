@@ -13,7 +13,6 @@ public:
     void refresh(int missionIndex, const AlgoState& state, const Graph* graph);
     void draw(sf::RenderTarget& target) const;
 
-    // Returns the bounds of the state panel.
     sf::FloatRect bounds() const
     {
         return m_panel.getGlobalBounds();

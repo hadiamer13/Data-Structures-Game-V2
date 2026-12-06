@@ -5,11 +5,8 @@
 
 namespace
 {
-    // Highest star count allowed when the player used a hint.
     inline const int kHintStarCap = 2;
 
-    // A two-star route must satisfy kRatioDenominator * cost <= kRatioNumerator * reference,
-    // which is cost <= 1.25 x reference written in integers.
     inline const int kRatioNumerator = 5;
     inline const int kRatioDenominator = 4;
 }
@@ -51,7 +48,6 @@ void ScoreManager::startLevel(const LevelData* level)
     }
     else
     {
-        // Selection and representation levels budget by mistake count, set per level in the JSON.
         m_budget = level->mistakeBudget;
     }
 }
@@ -62,7 +58,6 @@ void ScoreManager::addTravelCost(int edgeWeight)
     {
         return;
     }
-    // Negative weights are used by Bellman-Ford, but gameplay heat always uses the magnitude.
     m_heat = m_heat + absI(edgeWeight);
 }
 

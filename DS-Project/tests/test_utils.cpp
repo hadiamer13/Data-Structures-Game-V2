@@ -8,7 +8,6 @@
 
 namespace
 {
-    // Copies n values from a plain array into an IntArray.
     void fillArray(IntArray* arr, const int* values, int n)
     {
         for (int i = 0; i < n; ++i)
@@ -17,8 +16,6 @@ namespace
         }
     }
 
-    // Checks that keys are ascending and that each id still points to its original key.
-    // originalKeys is the key array before sorting.
     void checkAligned(const IntArray& keys, const IntArray& ids, const int* originalKeys)
     {
         for (int i = 0; i + 1 < keys.size(); ++i)
@@ -31,8 +28,6 @@ namespace
         }
     }
 }
-
-// ---------------------------------------------------------------- Sorting
 
 TEST_CASE("Sorting: insertion sort orders [5,3,8,1,1,9] and keeps ids aligned")
 {
@@ -80,8 +75,6 @@ TEST_CASE("Sorting: merge sort orders [5,3,8,1,1,9] and keeps ids aligned")
 
 TEST_CASE("Sorting: merge sort is stable for equal keys")
 {
-    // Keys 1 appear at ids 1 and 3; keys 2 appear at ids 0 and 2.
-    // A stable sort keeps 1,3 in that order and 0,2 in that order.
     const int original[] = { 2, 1, 2, 1 };
     IntArray keys;
     IntArray ids;
@@ -118,8 +111,6 @@ TEST_CASE("Sorting: empty and single-element inputs are unchanged")
     CHECK(keys.get(0) == 7);
     CHECK(ids.get(0) == 0);
 }
-
-// ---------------------------------------------------------------- MinHeap
 
 TEST_CASE("MinHeap: pops 15 shuffled keys in ascending order")
 {
@@ -194,8 +185,6 @@ TEST_CASE("MinHeap: clear empties the heap")
     CHECK(heap.size() == 0);
     CHECK(heap.isEmpty() == true);
 }
-
-// ---------------------------------------------------------------- UnionFind
 
 TEST_CASE("UnionFind: two unions on five elements leave three components")
 {

@@ -18,13 +18,11 @@ public:
     int pickVertex(sf::Vector2f point) const;
     int pickEdge(sf::Vector2f point) const;
 
-    // Returns the screen position of a vertex's centre. The current graph must contain the vertex.
     sf::Vector2f vertexScreenPosition(int id) const
     {
         return vertexPosition(id);
     }
 
-    // Returns the drawing canvas rectangle.
     sf::FloatRect canvasBounds() const
     {
         return m_canvas;

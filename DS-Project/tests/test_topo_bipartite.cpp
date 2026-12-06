@@ -13,7 +13,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -22,7 +21,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -36,7 +34,6 @@ namespace
         return count;
     }
 
-    // Returns the position of a vertex in the topological order, or kNull if it is absent.
     int positionOf(const KahnTopoSort& topo, int vertex)
     {
         for (int i = 0; i < topo.orderCount(); ++i)
@@ -49,7 +46,6 @@ namespace
         return kNull;
     }
 
-    // Copies the topological order produced by a finished sort into out.
     void collectOrder(const KahnTopoSort& topo, IntArray* out)
     {
         out->clear();
@@ -59,7 +55,6 @@ namespace
         }
     }
 
-    // Copies the colour of every vertex from a finished checker into out. Uncoloured vertices give kNull.
     void collectColors(const BipartiteChecker& checker, int vertexCount, IntArray* out)
     {
         out->clear();
@@ -70,11 +65,8 @@ namespace
     }
 }
 
-// ---------------------------------------------------------------- Topological sort
-
 TEST_CASE("TopoSort: DAG with multiple valid orders respects every edge")
 {
-    // Edges: 0->1, 0->2, 1->3, 2->3.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);
@@ -104,7 +96,7 @@ TEST_CASE("TopoSort: DAG with multiple valid orders respects every edge")
     IntArray order;
     collectOrder(topo, &order);
     Validator validator;
-    CHECK(validator.checkTopoOrder(&g, &order) == true); // Phase 14 check
+    CHECK(validator.checkTopoOrder(&g, &order) == true);
     CHECK(validator.lastReason() == Reason::Ok);
 }
 
@@ -130,7 +122,7 @@ TEST_CASE("TopoSort: directed cycle 0->1->2->0 is reported and not fully ordered
     IntArray order;
     collectOrder(topo, &order);
     Validator validator;
-    CHECK(validator.checkTopoOrder(&g, &order) == false); // Phase 14 check
+    CHECK(validator.checkTopoOrder(&g, &order) == false);
     CHECK(validator.lastReason() == Reason::NotDag);
 }
 
@@ -153,7 +145,7 @@ TEST_CASE("TopoSort: single vertex with no edges gives an order of length 1")
     IntArray order;
     collectOrder(topo, &order);
     Validator validator;
-    CHECK(validator.checkTopoOrder(&g, &order) == true); // Phase 14 check
+    CHECK(validator.checkTopoOrder(&g, &order) == true);
 }
 
 TEST_CASE("TopoSort: undirected input is invalid, reports a cycle, and does not crash")
@@ -201,10 +193,8 @@ TEST_CASE("TopoSort: step by step processes one vertex per call until finished")
     IntArray order;
     collectOrder(topo, &order);
     Validator validator;
-    CHECK(validator.checkTopoOrder(&g, &order) == true); // Phase 14 check
+    CHECK(validator.checkTopoOrder(&g, &order) == true);
 }
-
-// ---------------------------------------------------------------- Bipartite
 
 TEST_CASE("Bipartite: path 0-1-2-3 is bipartite with alternating colours")
 {
@@ -233,7 +223,7 @@ TEST_CASE("Bipartite: path 0-1-2-3 is bipartite with alternating colours")
     IntArray colors;
     collectColors(checker, g.vertexCount(), &colors);
     Validator validator;
-    CHECK(validator.checkBipartite(&g, &colors) == true); // Phase 14 check
+    CHECK(validator.checkBipartite(&g, &colors) == true);
     CHECK(validator.lastReason() == Reason::Ok);
 }
 
@@ -261,7 +251,7 @@ TEST_CASE("Bipartite: even cycle 0-1-2-3-0 is bipartite")
     IntArray colors;
     collectColors(checker, g.vertexCount(), &colors);
     Validator validator;
-    CHECK(validator.checkBipartite(&g, &colors) == true); // Phase 14 check
+    CHECK(validator.checkBipartite(&g, &colors) == true);
 }
 
 TEST_CASE("Bipartite: odd cycle (triangle) is not bipartite and reports a conflict edge")
@@ -288,14 +278,13 @@ TEST_CASE("Bipartite: odd cycle (triangle) is not bipartite and reports a confli
     IntArray colors;
     collectColors(checker, g.vertexCount(), &colors);
     Validator validator;
-    CHECK(validator.checkBipartite(&g, &colors) == false); // Phase 14 check
+    CHECK(validator.checkBipartite(&g, &colors) == false);
     CHECK(validator.lastReason() == Reason::NotBipartite);
-    CHECK(validator.checkBipartiteConflict(&g, &colors, checker.conflictEdge()) == true); // Phase 14 check
+    CHECK(validator.checkBipartiteConflict(&g, &colors, checker.conflictEdge()) == true);
 }
 
 TEST_CASE("Bipartite: disconnected graph colours every vertex")
 {
-    // Components: {0-1} and the path {2-3-4}.
     Graph g;
     g.init(5, false);
     addVertices(&g, 5);
@@ -322,7 +311,7 @@ TEST_CASE("Bipartite: disconnected graph colours every vertex")
     IntArray colors;
     collectColors(checker, g.vertexCount(), &colors);
     Validator validator;
-    CHECK(validator.checkBipartite(&g, &colors) == true); // Phase 14 check
+    CHECK(validator.checkBipartite(&g, &colors) == true);
 }
 
 TEST_CASE("Bipartite: self loop makes the graph not bipartite")
@@ -343,8 +332,8 @@ TEST_CASE("Bipartite: self loop makes the graph not bipartite")
     IntArray colors;
     collectColors(checker, g.vertexCount(), &colors);
     Validator validator;
-    CHECK(validator.checkBipartite(&g, &colors) == false); // Phase 14 check
-    CHECK(validator.checkBipartiteConflict(&g, &colors, checker.conflictEdge()) == true); // Phase 14 check
+    CHECK(validator.checkBipartite(&g, &colors) == false);
+    CHECK(validator.checkBipartiteConflict(&g, &colors, checker.conflictEdge()) == true);
 }
 
 TEST_CASE("Bipartite: directed input is invalid and reported as not bipartite")

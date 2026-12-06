@@ -91,7 +91,6 @@ namespace
         int count;
     };
 
-    // Index order matches MissionCatalog: 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 4.1, 4.2, 5.1, 5.2.
     const StepList kLists[10] =
     {
         { kSteps11, static_cast<int>(sizeof(kSteps11) / sizeof(kSteps11[0])) },

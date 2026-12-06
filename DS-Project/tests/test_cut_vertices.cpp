@@ -11,7 +11,6 @@
 
 namespace
 {
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -25,7 +24,6 @@ namespace
         return count;
     }
 
-    // Maps an original vertex id to its id after vertex skipVertex is removed.
     int renumber(int v, int skipVertex)
     {
         if (skipVertex == kNull || v < skipVertex)
@@ -35,8 +33,6 @@ namespace
         return v - 1;
     }
 
-    // Builds an undirected graph from an edge list. skipEdge removes one edge id and skipVertex
-    // removes one vertex (kNull removes nothing). Remaining vertices are renumbered to stay dense.
     void buildGraph(Graph* g, int vertexCount, const int (*edges)[2], int edgeCount,
         int skipEdge, int skipVertex)
     {
@@ -66,7 +62,6 @@ namespace
         }
     }
 
-    // Returns the number of connected components after removing one edge or one vertex.
     int countAfterRemoval(int vertexCount, const int (*edges)[2], int edgeCount,
         int skipEdge, int skipVertex)
     {
@@ -75,7 +70,6 @@ namespace
         return countComponents(&g);
     }
 
-    // Copies the articulation points and bridges found by a finished CutFinder into the given arrays.
     void collectCuts(const CutFinder& finder, IntArray* articulation, IntArray* bridges)
     {
         articulation->clear();
@@ -90,8 +84,6 @@ namespace
         }
     }
 
-    // Checks every reported bridge and articulation point by removal, and every other edge
-    // by removal. baseComponents is the component count of the intact graph.
     void checkByRemoval(int vertexCount, const int (*edges)[2], int edgeCount,
         const CutFinder& finder, int baseComponents)
     {
@@ -270,7 +262,6 @@ TEST_CASE("Cut: single vertex has no bridges and no articulation points")
 
 TEST_CASE("Cut: disconnected graph finds cuts in both components")
 {
-    // Component A: path 0-1-2. Component B: path 3-4-5.
     const int edges[][2] = { { 0, 1 },{ 1, 2 },{ 3, 4 },{ 4, 5 } };
     const int edgeCount = 4;
     Graph g;

@@ -2,11 +2,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by Dijkstra.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -15,7 +13,6 @@ namespace
         }
     }
 
-    // Returns the vertex reached by following an edge from the vertex from, or kNull if the edge is unknown.
     int neighbourOf(const Graph* g, int edge, int from)
     {
         const GraphEdge* e = g->edgeAt(edge);
@@ -98,7 +95,6 @@ bool Dijkstra::step()
         return false;
     }
 
-    // Lazy deletion: skip heap entries for vertices that are already settled.
     int key = kNull;
     int u = kNull;
     while (true)
@@ -203,7 +199,6 @@ bool Dijkstra::pathEdgesTo(int target, IntArray* outEdges) const
         return false;
     }
 
-    // Walk back from the target along the recorded edges, then reverse into source-to-target order.
     int v = target;
     int steps = 0;
     while (m_state->parent.get(v) != kNull)
@@ -367,7 +362,6 @@ void Dijkstra::relaxEdgesOf(int u)
             continue;
         }
 
-        // Overflow guard: if du + w would exceed kInfDist, do not relax this edge.
         if (e->weight > kInfDist - du)
         {
             continue;
@@ -386,7 +380,6 @@ void Dijkstra::relaxEdgesOf(int u)
     }
 }
 
-// Settles one vertex, relaxes its streets, and finishes when no unsettled district can still be reached.
 void Dijkstra::settleVertex(int u)
 {
     m_state->visited.set(u, StateConst::Visited);

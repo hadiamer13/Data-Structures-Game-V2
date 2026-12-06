@@ -233,9 +233,6 @@ TEST_CASE("IntQueue: wrap-around keeps order (enqueue 6, dequeue 4, enqueue 10)"
 
 TEST_CASE("IntQueue: wrap and growth happen together and keep FIFO order")
 {
-    // Start capacity 8. After the first 6 enqueues and 4 dequeues, head is 4.
-    // Enqueuing 7..12 wraps the tail around index 0. Enqueuing 13 then finds
-    // the buffer full (size 8) and must grow while the contents are wrapped.
     IntQueue q;
     for (int i = 1; i <= 6; ++i)
     {

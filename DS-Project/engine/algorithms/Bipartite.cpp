@@ -2,11 +2,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the bipartite check.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -44,7 +42,6 @@ void BipartiteChecker::init(const Graph* g, int source, AlgoState* state, AlgoEv
 
     if (g->isDirected())
     {
-        // Invalid input: the two-colouring check is defined for undirected graphs only.
         m_bipartite = false;
         m_finished = true;
         m_state->phase = PhaseDone;
@@ -162,7 +159,6 @@ bool BipartiteChecker::processVertex(int u)
         }
         else if (wColour == uColour)
         {
-            // Covers self loops too: a loop joins u to itself, so both ends share a colour.
             m_conflictEdge = edge;
             m_bipartite = false;
             emitEvent(m_log, makeEvent(EventType::CONFLICT, u, edge, w, kNull, kNull));

@@ -154,7 +154,6 @@ void Renderer::draw(sf::RenderTarget& target) const
         sf::Vector2f from = vertexPosition(edge->from);
         sf::Vector2f to = vertexPosition(edge->to);
 
-        // Grey is the default. Blue marks a choice the player may click. Green marks an accepted street.
         sf::Color color = Theme::Neutral;
         if (contains(m_candidateEdges, i))
         {
@@ -173,7 +172,6 @@ void Renderer::draw(sf::RenderTarget& target) const
         target.draw(line, 2, sf::Lines);
         if (contains(m_candidateEdges, i))
         {
-            // A second line one pixel away makes candidate streets easier to see than grey.
             sf::Vertex thick[2] =
             {
                 sf::Vertex(sf::Vector2f(from.x + 1.f, from.y + 1.f), color),
@@ -320,7 +318,6 @@ void Renderer::updateGraphTransform()
         if (vertex->y > maximumY) maximumY = static_cast<float>(vertex->y);
     }
 
-    // Reserve space for node circles, edge labels and status tags.
     const float left = m_canvas.left + 42.f;
     const float right = m_canvas.left + m_canvas.width - 92.f;
     const float top = m_canvas.top + 48.f;

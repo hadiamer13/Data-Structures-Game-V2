@@ -4,7 +4,6 @@
 
 namespace
 {
-    // Returns the label of a vertex, or its id as text when the id is unknown.
     std::string vertexName(const Graph* graph, int vertex)
     {
         const GraphVertex* found = graph == nullptr ? nullptr : graph->vertexAt(vertex);
@@ -15,7 +14,6 @@ namespace
         return found->label;
     }
 
-    // Returns "A-B" for an edge, or its id as text when the edge is unknown.
     std::string edgeName(const Graph* graph, int edgeId)
     {
         const GraphEdge* edge = graph == nullptr ? nullptr : graph->edgeAt(edgeId);
@@ -301,7 +299,6 @@ ActionResult GameSession::apply(const PlayerAction& action)
         }
     }
 
-    // After a legal click, streets that can no longer join areas are rejected automatically.
     if (isClick && accepted)
     {
         autoAdvance();
@@ -847,8 +844,6 @@ void GameSession::prepareQuestion()
         return;
     }
 
-    // The correct answer sits at a position that rotates with the question number,
-    // so the right button is not always the first one.
     int position = m_questionIndex % kOptionSlots;
     int start = answer - position;
     if (start < 0)
@@ -897,8 +892,6 @@ bool GameSession::collectLegalChoices(IntArray* out, bool* outEdges) const
     return false;
 }
 
-// Makes forced moves that need no click: streets that can no longer join areas are rejected,
-// Prim starts or finishes trees, and Kahn finishes when nothing is ready.
 void GameSession::autoAdvance()
 {
     if (m_finished || m_level == nullptr || m_level->kind == MissionKind::Representation ||
@@ -950,7 +943,6 @@ bool GameSession::isIdentificationLevel() const
     return m_level->algorithm == AlgoName::CutVertices || m_level->algorithm == AlgoName::EdmondsKarp;
 }
 
-// Runs the algorithm silently to learn the correct answers for 5.1 and 5.2.
 void GameSession::prepareIdentification()
 {
     m_truthVertices.clear();
@@ -989,7 +981,6 @@ void GameSession::prepareIdentification()
         {
             m_truthFlows.push(solver.flowOnEdge(e));
         }
-        // The minimum cut is every street with positive capacity that leaves the reachable side.
         for (int e = 0; e < graphValue->edgeCount(); ++e)
         {
             const GraphEdge* edge = graphValue->edgeAt(e);
@@ -1051,7 +1042,6 @@ bool GameSession::identifyEdge(int edge)
     return true;
 }
 
-// Called once every correct district or street is marked by the player.
 void GameSession::finishIdentification()
 {
     if (m_finished)
@@ -1070,7 +1060,6 @@ void GameSession::finishIdentification()
         return;
     }
 
-    // Edmonds-Karp: the marked streets must form the minimum cut and match the max-flow value.
     copyInto(m_foundEdges, &m_result.edges);
     copyInto(m_truthFlows, &m_state.flowPerEdge);
     m_result.flowValue = m_truthFlowValue;
@@ -1343,7 +1332,6 @@ void GameSession::finish(bool valid, int reason)
     m_result.reason = reason;
     m_hudStatus = valid && !m_score.isBudgetExhausted() ? HudStatus::Won : HudStatus::Lost;
     m_stars = m_score.stars(valid, m_finalCost);
-    // Letting the algorithm do the work for an identification mission earns at most one star.
     if (m_usedAlgorithm && isIdentificationLevel() && m_stars > 1)
     {
         m_stars = 1;

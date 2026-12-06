@@ -4,18 +4,14 @@
 
 namespace
 {
-    // Colour values accepted by checkBipartite.
     inline const int kColourZero = 0;
     inline const int kColourOne = 1;
 
-    // Returns true if id names a vertex of g.
     bool isVertex(const Graph* g, int id)
     {
         return g->vertexAt(id) != nullptr;
     }
 
-    // Writes the smallest weight of an edge that runs from 'from' to 'to'.
-    // Undirected edges match in either direction. Returns false if no such edge exists.
     bool cheapestWeight(const Graph* g, int from, int to, int* outWeight)
     {
         bool found = false;
@@ -42,21 +38,18 @@ namespace
         return found;
     }
 
-    // Returns true if an edge runs from 'from' to 'to'.
     bool hasEdge(const Graph* g, int from, int to)
     {
         int ignored = 0;
         return cheapestWeight(g, from, to, &ignored);
     }
 
-    // Follows parent links from v back to the source. Every link must join a visited vertex by a real edge.
     bool linkedToSource(const Graph* g, const IntArray* visited, const IntArray* parent, int v, int source)
     {
         int current = v;
         int steps = 0;
         while (current != source)
         {
-            // More steps than vertices means the parent links loop.
             if (steps > g->vertexCount())
             {
                 return false;
@@ -72,7 +65,6 @@ namespace
         return true;
     }
 
-    // Counts connected components of g with one edge and/or one vertex removed (kNull removes nothing).
     int countComponentsWithout(const Graph* g, int skipEdge, int skipVertex)
     {
         UnionFind uf;
@@ -89,7 +81,6 @@ namespace
         int count = uf.componentCount();
         if (skipVertex != kNull)
         {
-            // The removed vertex is still a singleton set inside the union-find, so drop it from the count.
             --count;
         }
         return count;
@@ -202,7 +193,6 @@ bool Validator::checkMst(const Graph* g, const IntArray* edges, int totalWeight,
         {
             return fail(Reason::InvalidInput);
         }
-        // A rejected union means this edge closes a cycle or repeats an edge already chosen.
         if (!chosenSet.unite(edge->from, edge->to))
         {
             return fail(Reason::InvalidInput);
@@ -225,7 +215,6 @@ bool Validator::checkMst(const Graph* g, const IntArray* edges, int totalWeight,
 
     if (isForest)
     {
-        // A spanning forest has one tree per graph component, so V - components edges.
         if (edges->size() != n - graphComponents)
         {
             return fail(Reason::InvalidInput);
@@ -277,7 +266,6 @@ bool Validator::checkTopoOrder(const Graph* g, const IntArray* order)
         position.set(v, i);
     }
 
-    // A vertex missing from the output means Kahn could not finish: the graph has a directed cycle.
     if (order->size() != n)
     {
         return fail(Reason::NotDag);
@@ -398,7 +386,6 @@ bool Validator::checkMaxFlow(const Graph* g, const IntArray* flowPerEdge, int fl
 
     if (source == sink)
     {
-        // Equal terminals carry no flow and have an empty cut.
         if (flowValue != 0 || minCutCapacity != 0)
         {
             return fail(Reason::InvalidInput);
@@ -406,7 +393,6 @@ bool Validator::checkMaxFlow(const Graph* g, const IntArray* flowPerEdge, int fl
         return pass();
     }
 
-    // netInflow[v] = inflow minus outflow at v, summed over all edges.
     IntArray netInflow;
     for (int v = 0; v < g->vertexCount(); ++v)
     {
@@ -436,7 +422,6 @@ bool Validator::checkMaxFlow(const Graph* g, const IntArray* flowPerEdge, int fl
         }
     }
 
-    // The source emits flowValue and the sink absorbs flowValue.
     if (netInflow.get(source) != -flowValue || netInflow.get(sink) != flowValue)
     {
         return fail(Reason::InvalidInput);

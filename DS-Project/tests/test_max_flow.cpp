@@ -11,7 +11,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -20,7 +19,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -34,7 +32,6 @@ namespace
         return count;
     }
 
-    // Copies the flow of every original edge into flows, indexed by edge id.
     void collectFlows(const Graph& g, const EdmondsKarp& ek, IntArray* flows)
     {
         flows->clear();
@@ -44,7 +41,6 @@ namespace
         }
     }
 
-    // Returns true if 0 <= flow <= capacity holds for every original edge.
     bool capacitiesHold(const Graph& g, const IntArray& flows)
     {
         for (int e = 0; e < g.edgeCount(); ++e)
@@ -58,7 +54,6 @@ namespace
         return true;
     }
 
-    // Returns true if inflow equals outflow at every vertex other than source and sink.
     bool conservationHolds(const Graph& g, const IntArray& flows, int source, int sink)
     {
         for (int v = 0; v < g.vertexCount(); ++v)
@@ -111,7 +106,6 @@ TEST_CASE("MaxFlow: classic network has flow 5, exact edge flows, and min cut 5"
     CHECK(ek.minCutCapacity() == 5);
     CHECK(countEvents(log, EventType::AUGMENT_PATH) >= 2);
 
-    // The augmentation order is fixed by the adjacency order, so these exact flows are expected.
     CHECK(ek.flowOnEdge(0) == 3);
     CHECK(ek.flowOnEdge(1) == 2);
     CHECK(ek.flowOnEdge(2) == 1);
@@ -123,14 +117,13 @@ TEST_CASE("MaxFlow: classic network has flow 5, exact edge flows, and min cut 5"
     CHECK(capacitiesHold(g, flows) == true);
     CHECK(conservationHolds(g, flows, 0, 3) == true);
 
-    // The residual reachable set {0} is the minimal min cut. {0,1,2} is another min cut of capacity 5.
     IntArray side;
     REQUIRE(ek.minCutSourceSide(&side) == true);
     REQUIRE(side.size() == 1);
     CHECK(side.get(0) == 0);
 
     Validator validator;
-    CHECK(validator.checkMaxFlow(&g, &flows, ek.flowValue(), ek.minCutCapacity(), 0, 3) == true); // Phase 14 check
+    CHECK(validator.checkMaxFlow(&g, &flows, ek.flowValue(), ek.minCutCapacity(), 0, 3) == true);
 }
 
 TEST_CASE("MaxFlow: classic network with a null log gives the same flow")
@@ -154,9 +147,6 @@ TEST_CASE("MaxFlow: classic network with a null log gives the same flow")
 
 TEST_CASE("MaxFlow: reverse residual arc cancels flow on the middle edge 1->2")
 {
-    // Edges: e0 s->a, e1 a->b, e2 b->t, e3 s->c, e4 c->b, e5 a->y, e6 y->t (all capacity 1).
-    // Vertices: s=0, a=1, b=2, t=3, c=4, y=5.
-    // Step 1 routes s-a-b-t. Step 2 routes s-c-b, then the reverse of a->b back to a, then a-y-t.
     Graph g;
     g.init(6, true);
     addVertices(&g, 6);
@@ -177,7 +167,7 @@ TEST_CASE("MaxFlow: reverse residual arc cancels flow on the middle edge 1->2")
     CHECK(ek.flowOnEdge(1) == 1);
 
     REQUIRE(ek.step() == true);
-    CHECK(ek.flowOnEdge(1) == 0);   // Flow on a->b was cancelled by the reverse residual arc.
+    CHECK(ek.flowOnEdge(1) == 0);
 
     CHECK(ek.step() == false);
     CHECK(ek.isFinished() == true);
@@ -190,12 +180,11 @@ TEST_CASE("MaxFlow: reverse residual arc cancels flow on the middle edge 1->2")
     CHECK(conservationHolds(g, flows, 0, 3) == true);
 
     Validator validator;
-    CHECK(validator.checkMaxFlow(&g, &flows, ek.flowValue(), ek.minCutCapacity(), 0, 3) == true); // Phase 14 check
+    CHECK(validator.checkMaxFlow(&g, &flows, ek.flowValue(), ek.minCutCapacity(), 0, 3) == true);
 }
 
 TEST_CASE("MaxFlow: unreachable sink gives flow 0 and source side {source}")
 {
-    // Source 0 has no outgoing edges, so sink 2 cannot be reached.
     Graph g;
     g.init(3, true);
     addVertices(&g, 3);
@@ -218,7 +207,7 @@ TEST_CASE("MaxFlow: unreachable sink gives flow 0 and source side {source}")
     IntArray flows;
     collectFlows(g, ek, &flows);
     Validator validator;
-    CHECK(validator.checkMaxFlow(&g, &flows, 0, 0, 0, 2) == true); // Phase 14 check
+    CHECK(validator.checkMaxFlow(&g, &flows, 0, 0, 0, 2) == true);
 }
 
 TEST_CASE("MaxFlow: source equal to sink gives flow 0 and finishes at once")
@@ -246,7 +235,7 @@ TEST_CASE("MaxFlow: source equal to sink gives flow 0 and finishes at once")
     IntArray flows;
     collectFlows(g, ek, &flows);
     Validator validator;
-    CHECK(validator.checkMaxFlow(&g, &flows, 0, 0, 0, 0) == true); // Phase 14 check
+    CHECK(validator.checkMaxFlow(&g, &flows, 0, 0, 0, 0) == true);
 }
 
 TEST_CASE("MaxFlow: classic network uses several augmenting paths, one step each")

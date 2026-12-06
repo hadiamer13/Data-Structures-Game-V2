@@ -2,11 +2,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the topological sort.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -40,7 +38,6 @@ void KahnTopoSort::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
 
     if (!g->isDirected())
     {
-        // Invalid input: topological order is defined only for directed graphs.
         m_finished = true;
         m_cycle = true;
         m_state->phase = PhaseDone;
@@ -160,7 +157,6 @@ bool KahnTopoSort::applyChoice(int vertex)
         return false;
     }
 
-    // Any ready order is valid for Kahn, so the chosen district simply swaps to the front.
     if (found != head)
     {
         int atHead = m_state->queue.get(head);
@@ -186,7 +182,6 @@ void KahnTopoSort::finish()
     emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
 }
 
-// Takes the district at the front of the ready list, emits it into the order, and releases its streets.
 void KahnTopoSort::processFront()
 {
     int u = m_state->queue.get(m_state->queueHead);

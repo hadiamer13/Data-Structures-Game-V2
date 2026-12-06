@@ -1,4 +1,3 @@
-// gui/widgets/LevelBanner.cpp
 #include "LevelBanner.h"
 #include "../Theme.h"
 #include <cmath>
@@ -42,7 +41,7 @@ namespace
         t.setOutlineThickness(2.f);
     }
 
-} // namespace
+}
 
 void LevelBanner::init(const char* number, const sf::Font& font,
     const sf::Texture& banner, const sf::Texture& skull,
@@ -52,7 +51,6 @@ void LevelBanner::init(const char* number, const sf::Font& font,
     m_height = height;
     m_boss = isBoss;
 
-    // Sprites: origin at the middle so scaling keeps the banner centred.
     sf::Vector2u bs = banner.getSize();
     m_banner.setTexture(banner);
     m_banner.setOrigin(bs.x / 2.f, bs.y / 2.f);
@@ -74,7 +72,6 @@ void LevelBanner::init(const char* number, const sf::Font& font,
 
     styleText(m_status, font, 14, Theme::TextColor);
 
-    // Padlock built from shapes (no image needed).
     m_lockBody.setSize(sf::Vector2f(24.f, 18.f));
     m_lockBody.setOrigin(12.f, 9.f);
     m_lockBody.setFillColor(Theme::NodeLockedLine);
@@ -119,7 +116,6 @@ void LevelBanner::setState(int stars, bool unlocked)
         m_stars = 3;
     }
 
-    // Not colour alone: status word + padlock/stars.
     const char* word = "OPEN";
     if (!m_unlocked)
     {
@@ -158,7 +154,6 @@ void LevelBanner::applyLayout(float s)
     m_glow.setScale(gs, gs);
     m_glow.setPosition(m_center);
 
-    // Offsets are fractions of the banner height, scaled by s.
     float H = m_height * s;
     float cx = m_center.x, cy = m_center.y;
 
@@ -169,13 +164,11 @@ void LevelBanner::applyLayout(float s)
     m_status.setScale(s, s);
     m_status.setPosition(cx, cy + 0.10f * H);
 
-    // Scale to a fixed share of the banner height, whatever the texture's native size.
     const float skullH = 0.14f * m_height * s;
     const float skullScale = skullH / static_cast<float>(m_skull.getTexture()->getSize().y);
     m_skull.setScale(skullScale, skullScale);
     m_skull.setPosition(cx, cy - 0.33f * H);
 
-    // Stars (cleared/unlocked) or padlock (locked) share the bottom slot.
     float by = cy + 0.24f * H;
     for (int i = 0; i < 3; ++i)
     {
@@ -250,7 +243,6 @@ void LevelBanner::update(float dt)
         m_selAmt = maxF(st, m_selAmt - ss);
     }
 
-    // Scale: 0.82 unselected, 1.0 selected, +0.04 on hover, 0.97x pressed.
     float s = 0.82f + 0.18f * m_selAmt + 0.04f * m_hoverAmt;
     if (m_state == StatePressed)
     {
@@ -258,13 +250,11 @@ void LevelBanner::update(float dt)
     }
     applyLayout(s);
 
-    // Banner tint: grey when locked, red otherwise, brighter when selected.
     sf::Color base = m_unlocked ? Theme::BannerNormal : Theme::BannerLocked;
     sf::Color c = lerpColor(base, Theme::BannerSelected, m_selAmt);
     c = lerpColor(c, Theme::BannerHover, m_hoverAmt * 0.6f);
     m_banner.setColor(c);
 
-    // Pulsing glow behind the banner . Locked = dim.
     float strength = maxF(m_selAmt, m_hoverAmt);
     float pulse = 0.75f + 0.25f * std::sin(m_time * 4.f);
     sf::Color g = m_unlocked ? Theme::NodeGlow : Theme::NodeLockedLine;
@@ -294,7 +284,7 @@ void LevelBanner::draw(sf::RenderWindow& window) const
     {
         for (int s = 0; s < 3; ++s)
         {
-            window.draw(m_star[s]); // empty = outline
+            window.draw(m_star[s]);
         }
     }
 }

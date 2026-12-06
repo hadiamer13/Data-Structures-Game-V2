@@ -1,24 +1,18 @@
 #include "Json.h"
 
-// Start capacity of a child buffer. Grows by doubling.
 inline const int kJsonStartCapacity = 4;
 
-// Maximum nesting depth of arrays and objects.
 inline const int kMaxDepth = 64;
 
-// Largest magnitude accepted for an int (2147483647).
 inline const long long kIntMax = 2147483647LL;
 
 namespace
 {
-    // Returns true for the characters '0' to '9'.
     bool isDigitChar(char c)
     {
         return c >= '0' && c <= '9';
     }
 }
-
-// ---------------------------------------------------------------- JsonValue
 
 JsonValue::JsonValue()
 {
@@ -201,8 +195,6 @@ void JsonValue::growItems()
     m_items = newItems;
     m_itemCapacity = newCapacity;
 }
-
-// ---------------------------------------------------------------- JsonParser
 
 JsonParser::JsonParser()
 {
@@ -563,7 +555,6 @@ bool JsonParser::parseLiteral(JsonValue** out)
     }
     else if (matchWord("null"))
     {
-        // A new JsonValue is already null, so nothing else to set.
     }
     else
     {

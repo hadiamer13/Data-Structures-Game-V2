@@ -8,7 +8,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -17,7 +16,6 @@ namespace
         }
     }
 
-    // Copies count values from a plain array into an IntArray.
     void fill(IntArray* arr, const int* values, int count)
     {
         arr->clear();
@@ -27,8 +25,6 @@ namespace
         }
     }
 
-    // Builds the undirected 4-vertex graph used for MST tests.
-    // e0 0-1 (1), e1 1-2 (2), e2 0-2 (3), e3 2-3 (4), e4 1-3 (5). The MST is e0, e1, e3 with weight 7.
     void buildMstGraph(Graph* g)
     {
         g->init(4, false);
@@ -43,7 +39,6 @@ namespace
 
 TEST_CASE("Validator: checkTraversal accepts real parent links and rejects a fake one")
 {
-    // Undirected path 0-1-2.
     Graph g;
     g.init(3, false);
     addVertices(&g, 3);
@@ -62,7 +57,6 @@ TEST_CASE("Validator: checkTraversal accepts real parent links and rejects a fak
     CHECK(validator.checkTraversal(&g, &visited, &parent, 0) == true);
     CHECK(validator.lastReason() == Reason::Ok);
 
-    // Vertex 2 claims vertex 0 as its parent, but there is no edge 0-2.
     fill(&parent, badParent, 3);
     CHECK(validator.checkTraversal(&g, &visited, &parent, 0) == false);
     CHECK(validator.lastReason() == Reason::InvalidInput);
@@ -70,7 +64,6 @@ TEST_CASE("Validator: checkTraversal accepts real parent links and rejects a fak
 
 TEST_CASE("Validator: checkPath accepts a valid path and rejects a missing edge and a wrong cost")
 {
-    // Directed: 0->1 (3), 1->2 (4), 0->2 (10).
     Graph g;
     g.init(3, true);
     addVertices(&g, 3);
@@ -89,7 +82,6 @@ TEST_CASE("Validator: checkPath accepts a valid path and rejects a missing edge 
     CHECK(validator.checkPath(&g, &path, 8, 0, 2) == false);
     CHECK(validator.lastReason() == Reason::InvalidInput);
 
-    // 2->1 is not an edge, because edges are directed. The cost argument is irrelevant here.
     const int missing[] = { 0, 2, 1 };
     fill(&path, missing, 3);
     CHECK(validator.checkPath(&g, &path, 14, 0, 1) == false);
@@ -97,7 +89,6 @@ TEST_CASE("Validator: checkPath accepts a valid path and rejects a missing edge 
 
 TEST_CASE("Validator: checkTopoOrder accepts a valid order and rejects reversed and incomplete orders")
 {
-    // DAG: 0->1, 0->2, 1->3, 2->3.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);
@@ -132,19 +123,16 @@ TEST_CASE("Validator: checkMst accepts the known MST and rejects a cycle and too
     IntArray edges;
     Validator validator;
 
-    // e0, e1, e3 form the MST with total weight 7.
     const int mst[] = { 0, 1, 3 };
     fill(&edges, mst, 3);
     CHECK(validator.checkMst(&g, &edges, 7, false) == true);
     CHECK(validator.lastReason() == Reason::Ok);
 
-    // e0, e1, e2 form the triangle 0-1-2, which is a cycle.
     const int cycle[] = { 0, 1, 2 };
     fill(&edges, cycle, 3);
     CHECK(validator.checkMst(&g, &edges, 6, false) == false);
     CHECK(validator.lastReason() == Reason::InvalidInput);
 
-    // Two edges cannot connect four vertices.
     const int tooFew[] = { 0, 1 };
     fill(&edges, tooFew, 2);
     CHECK(validator.checkMst(&g, &edges, 3, false) == false);
@@ -153,7 +141,6 @@ TEST_CASE("Validator: checkMst accepts the known MST and rejects a cycle and too
 
 TEST_CASE("Validator: checkMst accepts a spanning forest on a disconnected graph")
 {
-    // Components {0-1 (2)} and {2-3 (5)}.
     Graph g;
     g.init(4, false);
     addVertices(&g, 4);
@@ -179,7 +166,6 @@ TEST_CASE("Validator: checkMstAgreement accepts equal weights and rejects differ
 
 TEST_CASE("Validator: checkBipartite accepts a valid colouring and rejects a same-colour edge")
 {
-    // Undirected path 0-1-2-3.
     Graph g;
     g.init(4, false);
     addVertices(&g, 4);
@@ -207,7 +193,6 @@ TEST_CASE("Validator: checkBipartite accepts a valid colouring and rejects a sam
 
 TEST_CASE("Validator: checkBipartiteConflict accepts a same-colour conflict edge only")
 {
-    // Triangle: e0 0-1, e1 1-2, e2 2-0.
     Graph g;
     g.init(3, false);
     addVertices(&g, 3);
@@ -226,7 +211,6 @@ TEST_CASE("Validator: checkBipartiteConflict accepts a same-colour conflict edge
 
 TEST_CASE("Validator: checkCutVertices accepts the correct cut set and rejects a non-bridge")
 {
-    // Path 0-1-2-3: bridges e0, e1, e2; articulation vertices 1 and 2.
     Graph path;
     path.init(4, false);
     addVertices(&path, 4);
@@ -244,7 +228,6 @@ TEST_CASE("Validator: checkCutVertices accepts the correct cut set and rejects a
     Validator validator;
     CHECK(validator.checkCutVertices(&path, &articulation, &bridges) == true);
 
-    // Cycle 0-1-2-3-0: no edge is a bridge, so reporting e0 as a bridge must fail.
     Graph cycle;
     cycle.init(4, false);
     addVertices(&cycle, 4);
@@ -264,7 +247,6 @@ TEST_CASE("Validator: checkCutVertices accepts the correct cut set and rejects a
 
 TEST_CASE("Validator: checkMaxFlow accepts a correct flow and rejects overflow, bad conservation and bad value")
 {
-    // Directed: e0 0->1 (3), e1 1->3 (2), e2 0->2 (2), e3 2->3 (2). Max flow 4, min cut 4.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);
@@ -281,18 +263,15 @@ TEST_CASE("Validator: checkMaxFlow accepts a correct flow and rejects overflow, 
     CHECK(validator.checkMaxFlow(&g, &flows, 4, 4, 0, 3) == true);
     CHECK(validator.lastReason() == Reason::Ok);
 
-    // Flow 3 on e1 exceeds its capacity of 2.
     const int overflow[] = { 2, 3, 2, 2 };
     fill(&flows, overflow, 4);
     CHECK(validator.checkMaxFlow(&g, &flows, 4, 4, 0, 3) == false);
     CHECK(validator.lastReason() == Reason::InvalidInput);
 
-    // Vertex 1 receives 2 but sends only 1, which breaks conservation.
     const int badConservation[] = { 2, 1, 2, 2 };
     fill(&flows, badConservation, 4);
     CHECK(validator.checkMaxFlow(&g, &flows, 4, 4, 0, 3) == false);
 
-    // The flow is valid, but the claimed min cut value is wrong.
     fill(&flows, correct, 4);
     CHECK(validator.checkMaxFlow(&g, &flows, 4, 5, 0, 3) == false);
 }
