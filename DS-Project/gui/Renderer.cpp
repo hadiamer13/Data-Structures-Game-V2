@@ -5,8 +5,9 @@
 #include "./Theme.h"
 
 Renderer::Renderer()
-    : m_graph(nullptr), m_state(nullptr), m_selectedVertex(-1), m_selectedEdge(-1),
-      m_graphMinimum(0.f, 0.f), m_graphOffset(0.f, 0.f), m_graphScale(1.f)
+    : m_graph(nullptr), m_state(nullptr), m_candidateEdges(nullptr),
+    m_selectedVertex(-1), m_selectedEdge(-1),
+    m_graphMinimum(0.f, 0.f), m_graphOffset(0.f, 0.f), m_graphScale(1.f)
 {
     m_canvas = sf::FloatRect(40.f, 120.f, 760.f, 450.f);
 }
@@ -80,6 +81,11 @@ void Renderer::setState(const AlgoState* state)
             m_edgeStateLabels[i].setString("CURRENT");
             m_edgeStateLabels[i].setFillColor(Theme::Current);
         }
+        else if (contains(m_candidateEdges, i))
+        {
+            m_edgeStateLabels[i].setString("FRONTIER");
+            m_edgeStateLabels[i].setFillColor(Theme::Frontier);
+        }
         else
         {
             m_edgeStateLabels[i].setString("EDGE");
@@ -123,6 +129,12 @@ void Renderer::setSelection(int vertexId, int edgeId)
     setState(m_state);
 }
 
+void Renderer::setCandidateEdges(const IntArray* edges)
+{
+    m_candidateEdges = edges;
+    setState(m_state);
+}
+
 void Renderer::draw(sf::RenderTarget& target) const
 {
     sf::RectangleShape board(sf::Vector2f(m_canvas.width, m_canvas.height));
@@ -141,14 +153,35 @@ void Renderer::draw(sf::RenderTarget& target) const
         const GraphEdge* edge = m_graph->edgeAt(i);
         sf::Vector2f from = vertexPosition(edge->from);
         sf::Vector2f to = vertexPosition(edge->to);
-        sf::Color color = contains(m_state == nullptr ? nullptr : &m_state->acceptedEdges, i)
-            ? Theme::Accepted : Theme::Neutral;
+
+        // Grey is the default. Blue marks a choice the player may click. Green marks an accepted street.
+        sf::Color color = Theme::Neutral;
+        if (contains(m_candidateEdges, i))
+        {
+            color = Theme::Frontier;
+        }
+        if (contains(m_state == nullptr ? nullptr : &m_state->acceptedEdges, i))
+        {
+            color = Theme::Accepted;
+        }
         if (m_state != nullptr && m_state->current == i)
         {
             color = Theme::Current;
         }
-        sf::Vertex line[2] = {sf::Vertex(from, color), sf::Vertex(to, color)};
+
+        sf::Vertex line[2] = { sf::Vertex(from, color), sf::Vertex(to, color) };
         target.draw(line, 2, sf::Lines);
+        if (contains(m_candidateEdges, i))
+        {
+            // A second line one pixel away makes candidate streets easier to see than grey.
+            sf::Vertex thick[2] =
+            {
+                sf::Vertex(sf::Vector2f(from.x + 1.f, from.y + 1.f), color),
+                sf::Vertex(sf::Vector2f(to.x + 1.f, to.y + 1.f), color)
+            };
+            target.draw(thick, 2, sf::Lines);
+        }
+
         sf::Vector2f middle((from.x + to.x) * 0.5f, (from.y + to.y) * 0.5f);
         m_edgeLabels[i].setPosition(middle.x + 5.f, middle.y - 18.f);
         target.draw(m_edgeLabels[i]);
@@ -262,9 +295,9 @@ sf::Vector2f Renderer::vertexPosition(int id) const
 {
     const GraphVertex* vertex = m_graph->vertexAt(id);
     return sf::Vector2f(m_graphOffset.x +
-            (static_cast<float>(vertex->x) - m_graphMinimum.x) * m_graphScale,
+        (static_cast<float>(vertex->x) - m_graphMinimum.x) * m_graphScale,
         m_graphOffset.y +
-            (static_cast<float>(vertex->y) - m_graphMinimum.y) * m_graphScale);
+        (static_cast<float>(vertex->y) - m_graphMinimum.y) * m_graphScale);
 }
 
 void Renderer::updateGraphTransform()

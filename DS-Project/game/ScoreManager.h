@@ -5,8 +5,9 @@
 //
 // Route levels: heat grows by the absolute travel cost of each traversed edge. The budget is
 // heatCapacity = ceil(1.5 * referenceCost) + 2, and the level is exhausted when heat > capacity.
-// Other levels: each wrong choice adds mistakePenalty to heat and to the mistake count. The budget is
-// kSelectionAllowance * mistakePenalty, and the level is exhausted when heat >= budget.
+// Selection and representation levels: each wrong choice adds mistakePenalty to heat and one to the
+// mistake count. The budget is the level's mistakeBudget (default 7), counted in mistakes, and the
+// level is exhausted when mistakes >= budget.
 
 #include "../engine/LevelLoader.h"
 
@@ -40,7 +41,7 @@ public:
     // Returns the current heat.
     int heat() const;
 
-    // Returns the route heat capacity, or the selection budget on other levels.
+    // Returns the route heat capacity, or the mistake budget on other levels.
     int heatCapacity() const;
 
     // Returns the number of recorded mistakes.

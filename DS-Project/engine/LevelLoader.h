@@ -9,6 +9,29 @@
 #include "../contracts/Types.h"
 #include "../engine/Graph.h"
 
+// Wrong choices a level allows before it is lost, unless the level sets "mistakeBudget".
+inline const int kDefaultMistakeBudget = 7;
+
+// Largest number of questions one level can hold.
+inline const int kMaxQuestions = 8;
+
+// Question kinds used by representation levels.
+namespace QuestionType
+{
+    inline const int Degree = 0;
+    inline const int EdgeCount = 1;
+    inline const int HasEdge = 2;
+}
+
+// One question. Its answer is computed from the loaded graph and is never stored in the file.
+struct QuestionData
+{
+    std::string prompt;
+    int type;
+    int vertex;
+    int other;
+};
+
 // One loaded level. The graph pointer is owned and must be released with LevelLoader::freeLevel
 // or LevelLoader::freeLevelArray.
 struct LevelData
@@ -21,6 +44,9 @@ struct LevelData
     int target;
     int mistakePenalty;
     int expectedCost;
+    int mistakeBudget;
+    QuestionData questions[kMaxQuestions];
+    int questionCount;
     bool directed;
     Graph* graph;
 };
@@ -28,23 +54,10 @@ struct LevelData
 class LevelLoader
 {
 public:
-    // Parses one level object from JSON text into out. On failure returns false, fills *errorOut
-    // (if not null), and leaves out->graph as nullptr.
     bool loadFromText(const std::string& jsonText, LevelData* out, std::string* errorOut);
-
-    // Reads the file at path and parses one level object. Returns false if the file cannot be read.
     bool loadFromFile(const std::string& path, LevelData* out, std::string* errorOut);
-
-    // Deletes the graph owned by the level and sets level->graph to nullptr.
     void freeLevel(LevelData* level);
-
-    // Parses a JSON array of level objects. On success *outLevels is a new[] array of *outCount levels.
-    // The caller releases it with freeLevelArray.
     bool loadArrayFromText(const std::string& jsonText, LevelData** outLevels, int* outCount, std::string* errorOut);
-
-    // Reads the file at path and parses it as a JSON array of level objects.
     bool loadArrayFromFile(const std::string& path, LevelData** outLevels, int* outCount, std::string* errorOut);
-
-    // Deletes every graph in the array (nullptr graphs are skipped) and then the array itself.
     void freeLevelArray(LevelData* levels, int count);
 };

@@ -97,6 +97,9 @@ BriefingScreen::BriefingScreen(AppContext* context)
     m_back.init(context->assets->font(), "BACK TO CAMPAIGN", sf::Vector2f(500.f, 575.f),
         sf::Vector2f(230.f, 50.f), onBack, this);
     m_back.setFrame(&context->assets->buttonFrame());
+    m_howTo.init(context->assets->font(), "HOW TO PLAY", sf::Vector2f(240.f, 575.f),
+        sf::Vector2f(230.f, 50.f), onHowToPlay, this);
+    m_howTo.setFrame(&context->assets->buttonFrame());
 }
 
 void BriefingScreen::handleEvent(const sf::Event& event)
@@ -108,12 +111,14 @@ void BriefingScreen::handleEvent(const sf::Event& event)
     }
     m_start.handleEvent(event, *m_context->window);
     m_back.handleEvent(event, *m_context->window);
+    m_howTo.handleEvent(event, *m_context->window);
 }
 
 void BriefingScreen::update(float dt)
 {
     m_start.update(dt);
     m_back.update(dt);
+    m_howTo.update(dt);
 }
 
 void BriefingScreen::draw(sf::RenderWindow& window)
@@ -126,6 +131,7 @@ void BriefingScreen::draw(sf::RenderWindow& window)
     window.draw(m_dataNotice);
     m_start.draw(window);
     m_back.draw(window);
+    m_howTo.draw(window);
 }
 
 void BriefingScreen::onStart(void* context)
@@ -138,4 +144,11 @@ void BriefingScreen::onBack(void* context)
 {
     BriefingScreen* screen = static_cast<BriefingScreen*>(context);
     screen->m_context->requestScreen(screen->m_context->uiManager, ScreenId::Campaign);
+}
+
+void BriefingScreen::onHowToPlay(void* context)
+{
+    BriefingScreen* screen = static_cast<BriefingScreen*>(context);
+    screen->m_context->howToPlayRequested = true;
+    screen->m_context->requestScreen(screen->m_context->uiManager, ScreenId::Level);
 }

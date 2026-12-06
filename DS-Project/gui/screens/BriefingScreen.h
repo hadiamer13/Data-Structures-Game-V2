@@ -15,6 +15,7 @@ public:
 private:
     static void onStart(void* context);
     static void onBack(void* context);
+    static void onHowToPlay(void* context);
     AppContext* m_context;
     sf::Sprite m_background;
     sf::RectangleShape m_panel;
@@ -24,4 +25,5 @@ private:
     sf::Text m_dataNotice;
     Button m_start;
     Button m_back;
+    Button m_howTo;
 };

@@ -4,6 +4,7 @@
 
 #include "../AppContext.h"
 #include "../MissionCatalog.h"
+#include "../TextFit.h"
 #include "../Theme.h"
 #include "../UIManager.h"
 
@@ -163,6 +164,19 @@ ResultScreen::ResultScreen(AppContext* context)
     m_reference.setFillColor(Theme::Muted);
     m_reference.setPosition(245.f, 370.f);
 
+    unsigned glossarySize = 15;
+    float glossarySpacing = 1.f;
+    std::string glossary = "Stars: 3 is perfect; fewer for extra mistakes or a longer route.\n"
+        "Heat: route cost so far plus penalties for wrong choices.\n"
+        "Mistakes: wrong clicks made during the level.";
+    m_glossary.setFont(context->assets->font());
+    m_glossary.setString(TextFit::fit(context->assets->font(), glossary, 15, 9,
+        800.f, 70.f, 1.f, &glossarySize, &glossarySpacing));
+    m_glossary.setCharacterSize(glossarySize);
+    m_glossary.setLineSpacing(glossarySpacing);
+    m_glossary.setFillColor(Theme::Muted);
+    m_glossary.setPosition(245.f, 410.f);
+
     m_retry.init(context->assets->font(), "REPLAY LEVEL", sf::Vector2f(560.f, 585.f),
         sf::Vector2f(220.f, 50.f), onRetry, this);
     m_retry.setFrame(&context->assets->buttonFrame());
@@ -196,6 +210,7 @@ void ResultScreen::draw(sf::RenderWindow& window)
     window.draw(m_outcome);
     window.draw(m_stars);
     window.draw(m_reference);
+    window.draw(m_glossary);
     m_retry.draw(window);
     m_campaign.draw(window);
 }

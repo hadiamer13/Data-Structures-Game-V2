@@ -126,6 +126,15 @@
     <ClCompile Include="game\GameSession.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gui\widgets\LegendPanel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gui\HowToPlay.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gui\widgets\HowToPlayOverlay.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="contracts\Types.h">
@@ -275,5 +284,21 @@
     <ClInclude Include="game\GameSession.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="gui\widgets\LegendPanel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\HowToPlay.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\widgets\HowToPlayOverlay.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="levels\act1.json" />
+    <None Include="levels\act2.json" />
+    <None Include="levels\act3.json" />
+    <None Include="levels\act4.json" />
+    <None Include="levels\act5.json" />
   </ItemGroup>
 </Project>

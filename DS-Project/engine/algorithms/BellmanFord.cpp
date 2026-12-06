@@ -58,12 +58,14 @@ void BellmanFord::init(const Graph* g, int source, AlgoState* state, AlgoEventAr
     m_state->algorithm = AlgoName::BellmanFord;
     m_state->phase = PhaseRunning;
 
+    m_parentEdge.clear();
     int vertexCount = g->vertexCount();
     for (int v = 0; v < vertexCount; ++v)
     {
         m_state->visited.push(StateConst::Unvisited);
         m_state->dist.push(kInfDist);
         m_state->parent.push(kNull);
+        m_parentEdge.push(kNull);
     }
 
     if (g->vertexAt(source) == nullptr)
@@ -164,8 +166,6 @@ bool BellmanFord::pathTo(int target, IntArray* outVertices, int* outCost)
         return false;
     }
 
-    // Walk parents from the target back to the source, then reverse the collected list.
-    // The step limit guards against a corrupted parent chain.
     int v = target;
     int steps = 0;
     while (v != kNull && steps <= m_graph->vertexCount())
@@ -185,6 +185,47 @@ bool BellmanFord::pathTo(int target, IntArray* outVertices, int* outCost)
     }
 
     *outCost = m_state->dist.get(target);
+    return true;
+}
+
+bool BellmanFord::pathEdgesTo(int target, IntArray* outEdges)
+{
+    if (outEdges == nullptr)
+    {
+        return false;
+    }
+    outEdges->clear();
+    if (m_graph == nullptr || m_graph->vertexAt(target) == nullptr)
+    {
+        return false;
+    }
+    if (m_negCycle || m_state->dist.get(target) >= kInfDist)
+    {
+        return false;
+    }
+
+    int v = target;
+    int steps = 0;
+    while (m_state->parent.get(v) != kNull)
+    {
+        if (steps > m_graph->vertexCount())
+        {
+            outEdges->clear();
+            return false;
+        }
+        outEdges->push(m_parentEdge.get(v));
+        v = m_state->parent.get(v);
+        ++steps;
+    }
+
+    int n = outEdges->size();
+    for (int i = 0; i < n / 2; ++i)
+    {
+        int front = outEdges->get(i);
+        int back = outEdges->get(n - 1 - i);
+        outEdges->set(i, back);
+        outEdges->set(n - 1 - i, front);
+    }
     return true;
 }
 
@@ -223,13 +264,11 @@ void BellmanFord::relaxArc(int arc)
         swapInt(&from, &to);
     }
 
-    // Unreached vertices have no distance, so arcs leaving them are skipped.
     int du = m_state->dist.get(from);
     if (du >= kInfDist)
     {
         return;
     }
-    // Overflow guard for large positive weights.
     if (edge->weight > 0 && edge->weight > kInfDist - du)
     {
         return;
@@ -254,6 +293,7 @@ void BellmanFord::relaxArc(int arc)
 
     m_state->dist.set(to, candidate);
     m_state->parent.set(to, from);
+    m_parentEdge.set(to, edgeId);
     m_state->visited.set(to, StateConst::Visited);
     m_state->current = to;
     m_changed = true;
@@ -264,8 +304,6 @@ void BellmanFord::endPass()
 {
     emitEvent(m_log, makeEvent(EventType::PASS_END, kNull, kNull, kNull, m_pass, m_changed ? 1 : 0));
 
-    // The check pass changes nothing when there is no negative cycle, so it always ends the search.
-    // An unchanged relaxation pass means the distances are final, so the search also ends early.
     if (m_pass == m_graph->vertexCount() || !m_changed)
     {
         finish();

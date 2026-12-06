@@ -79,6 +79,7 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="gui\HowToPlay.cpp" />
     <ClCompile Include="gui\main_gui.cpp" />
     <ClCompile Include="gui\Assets.cpp" />
     <ClCompile Include="gui\UIManager.cpp" />
@@ -93,8 +94,10 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
     <ClCompile Include="gui\StatePanel.cpp" />
     <ClCompile Include="gui\EventText.cpp" />
     <ClCompile Include="gui\AnimationController.cpp" />
+    <ClCompile Include="gui\widgets\HowToPlayOverlay.cpp" />
     <ClCompile Include="gui\widgets\Hud.cpp" />
     <ClCompile Include="gui\widgets\EventLogPanel.cpp" />
+    <ClCompile Include="gui\widgets\LegendPanel.cpp" />
     <ClCompile Include="gui\widgets\Toolbar.cpp" />
     <ClCompile Include="gui\widgets\NineSlice.cpp" />
     <ClCompile Include="gui\widgets\LevelBanner.cpp" />
@@ -120,6 +123,7 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
   <ItemGroup>
     <ClInclude Include="gui\AppContext.h" />
     <ClInclude Include="gui\Assets.h" />
+    <ClInclude Include="gui\HowToPlay.h" />
     <ClInclude Include="gui\Theme.h" />
     <ClInclude Include="gui\TextFit.h" />
     <ClInclude Include="gui\UIManager.h" />
@@ -135,8 +139,10 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
     <ClInclude Include="gui\StatePanel.h" />
     <ClInclude Include="gui\EventText.h" />
     <ClInclude Include="gui\AnimationController.h" />
+    <ClInclude Include="gui\widgets\HowToPlayOverlay.h" />
     <ClInclude Include="gui\widgets\Hud.h" />
     <ClInclude Include="gui\widgets\EventLogPanel.h" />
+    <ClInclude Include="gui\widgets\LegendPanel.h" />
     <ClInclude Include="gui\widgets\Toolbar.h" />
     <ClInclude Include="gui\widgets\NineSlice.h" />
     <ClInclude Include="gui\widgets\LevelBanner.h" />
@@ -167,6 +173,13 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
     <ClInclude Include="engine\algorithms\TopoSort.h" />
     <ClInclude Include="engine\algorithms\Traversal.h" />
     <ClInclude Include="engine\algorithms\Validator.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="levels\act1.json" />
+    <None Include="levels\act2.json" />
+    <None Include="levels\act3.json" />
+    <None Include="levels\act4.json" />
+    <None Include="levels\act5.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

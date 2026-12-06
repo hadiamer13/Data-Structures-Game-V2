@@ -5,9 +5,6 @@
 
 namespace
 {
-    // Mistake allowance on non-route levels, in units of mistakePenalty.
-    inline const int kSelectionAllowance = 3;
-
     // Highest star count allowed when the player used a hint.
     inline const int kHintStarCap = 2;
 
@@ -54,7 +51,8 @@ void ScoreManager::startLevel(const LevelData* level)
     }
     else
     {
-        m_budget = kSelectionAllowance * m_penalty;
+        // Selection and representation levels budget by mistake count, set per level in the JSON.
+        m_budget = level->mistakeBudget;
     }
 }
 
@@ -89,7 +87,7 @@ bool ScoreManager::isBudgetExhausted() const
     {
         return m_heat > m_budget;
     }
-    return m_heat >= m_budget;
+    return m_mistakes >= m_budget;
 }
 
 int ScoreManager::heat() const

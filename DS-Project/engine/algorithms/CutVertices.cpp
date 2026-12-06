@@ -65,6 +65,8 @@ void CutFinder::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
         m_isArticulation.push(0);
         m_state->visited.push(StateConst::Unvisited);
         m_state->parent.push(kNull);
+        // dist holds the discovery number of each vertex; kNull means not reached yet.
+        m_state->dist.push(kNull);
     }
 
     int edgeCount = g->edgeCount();
@@ -192,6 +194,7 @@ void CutFinder::discoverVertex(int vertex, int parent, int edge)
     m_parentEdge.set(vertex, edge);
     m_state->parent.set(vertex, parent);
     m_state->visited.set(vertex, StateConst::Visited);
+    m_state->dist.set(vertex, m_disc.get(vertex));
     m_stack.push(vertex);
     m_state->current = vertex;
     emitEvent(m_log, makeEvent(EventType::VISIT, vertex, edge, parent, m_disc.get(vertex), kNull));
@@ -272,6 +275,7 @@ void CutFinder::markBridge(int edge)
     }
     m_isBridgeEdge.set(edge, 1);
     m_bridges.push(edge);
+    m_state->cutEdges.push(edge);
     emitEvent(m_log, makeEvent(EventType::CUT_FOUND, kNull, edge, kNull, kNull, kNull));
 }
 
@@ -283,6 +287,7 @@ void CutFinder::markArticulation(int vertex)
     }
     m_isArticulation.set(vertex, 1);
     m_articulation.push(vertex);
+    m_state->cutVertices.push(vertex);
     emitEvent(m_log, makeEvent(EventType::CUT_FOUND, vertex, kNull, kNull, kNull, kNull));
 }
 

@@ -24,5 +24,6 @@ private:
     Button m_start;
     Button m_instructionsButton;
     Button m_exit;
+    Button m_closeInstructions;
     bool m_showInstructions;
 };
