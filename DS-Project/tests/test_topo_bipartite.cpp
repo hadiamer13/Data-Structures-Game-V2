@@ -9,7 +9,7 @@
 #include "../engine/algorithms/Bipartite.h"
 #include "../engine/algorithms/TopoSort.h"
 #include "../engine/Graph.h"
-#include "../engine/Validator.h"
+#include "../engine/algorithms/Validator.h"
 
 namespace
 {

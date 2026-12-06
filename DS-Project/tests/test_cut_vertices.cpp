@@ -7,7 +7,7 @@
 #include "../engine/algorithms/CutVertices.h"
 #include "../engine/algorithms/Traversal.h"
 #include "../engine/Graph.h"
-#include "../engine/Validator.h"
+#include "../engine/algorithms/Validator.h"
 
 namespace
 {

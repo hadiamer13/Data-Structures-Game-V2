@@ -39,6 +39,7 @@ MainMenu::MainMenu(AppContext* context)
         "Teal = visited or settled. Red = rejected. Grey = not used yet.\n"
         "Step moves the algorithm one state. Use it only if you get stuck.\n"
         "Run plays the whole algorithm. Restart resets the level. Esc goes back.\n"
+        "Hint names the choices that are legal now. Using a hint caps stars at 2.\n"
         "H reopens the tutorial in a level. D switches BFS and DFS in mission 1.2.\n"
         "STARS, ROUTE (2.1, 2.2): 3 = best cost, no mistakes. 2 = cost within\n"
         "1.25x best, at most 1 mistake. 1 = valid finish within the heat budget.\n"
