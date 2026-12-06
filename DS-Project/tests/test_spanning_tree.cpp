@@ -11,7 +11,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -20,7 +19,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -34,8 +32,6 @@ namespace
         return count;
     }
 
-    // Builds the connected graph used by several tests:
-    // 0-1 (1), 1-2 (2), 0-2 (3), 2-3 (4), 1-3 (5). MST weight is 7 with 3 edges.
     void buildMstGraph(Graph* g)
     {
         g->init(4, false);
@@ -63,7 +59,6 @@ TEST_CASE("Kruskal: known MST has weight 7 and three accepted edges")
     CHECK(kruskal.totalWeight() == 7);
     CHECK(kruskal.acceptedCount() == 3);
     CHECK(kruskal.isForest() == false);
-    // Validator check added in Phase 14.
 }
 
 TEST_CASE("Prim: known MST from vertex 0 has the same weight 7 and three edges")
@@ -81,7 +76,6 @@ TEST_CASE("Prim: known MST from vertex 0 has the same weight 7 and three edges")
     CHECK(prim.totalWeight() == 7);
     CHECK(prim.acceptedCount() == 3);
     CHECK(prim.isForest() == false);
-    // Validator check added in Phase 14.
 }
 
 TEST_CASE("Spanning tree: Kruskal and Prim agree on total weight")
@@ -104,7 +98,6 @@ TEST_CASE("Spanning tree: Kruskal and Prim agree on total weight")
 
 TEST_CASE("Spanning tree: equal-weight square gives total 3 with three edges")
 {
-    // Square 0-1, 1-2, 2-3, 3-0, every weight 1.
     Graph g;
     g.init(4, false);
     addVertices(&g, 4);
@@ -126,12 +119,10 @@ TEST_CASE("Spanning tree: equal-weight square gives total 3 with three edges")
     prim.run();
     CHECK(prim.totalWeight() == 3);
     CHECK(prim.acceptedCount() == 3);
-    // Validator check added in Phase 14.
 }
 
 TEST_CASE("Spanning forest: disconnected graph gives two trees with total 7")
 {
-    // Components: {0-1 (2)} and {2-3 (5)}.
     Graph g;
     g.init(4, false);
     addVertices(&g, 4);
@@ -153,7 +144,6 @@ TEST_CASE("Spanning forest: disconnected graph gives two trees with total 7")
     CHECK(prim.isForest() == true);
     CHECK(prim.acceptedCount() == 2);
     CHECK(prim.totalWeight() == 7);
-    // Validator check added in Phase 14.
 }
 
 TEST_CASE("Spanning tree: directed input is rejected with InvalidInput for both algorithms")

@@ -6,7 +6,6 @@
 
 namespace
 {
-    // Builds a level with the fields ScoreManager reads. The graph is not used and stays nullptr.
     LevelData makeLevel(int kind, int expectedCost, int penalty)
     {
         LevelData level;
@@ -46,7 +45,6 @@ TEST_CASE("ScoreManager: route at reference cost with no mistakes earns 3 stars"
 
 TEST_CASE("ScoreManager: route cost 8 against reference 7 earns 2 stars even with no mistakes")
 {
-    // 4 * 8 = 32 <= 5 * 7 = 35, so the 2-star cost rule holds. The cost is not optimal, so not 3.
     LevelData level = makeLevel(MissionKind::Route, 7, 1);
     ScoreManager sm;
     sm.startLevel(&level);
@@ -69,7 +67,6 @@ TEST_CASE("ScoreManager: route cost 8 with one mistake earns 2 stars, with two m
 
 TEST_CASE("ScoreManager: route cost 9 against reference 7 is outside the 2-star ratio and earns 1 star")
 {
-    // 4 * 9 = 36 > 5 * 7 = 35.
     LevelData level = makeLevel(MissionKind::Route, 7, 1);
     ScoreManager sm;
     sm.startLevel(&level);
@@ -88,7 +85,6 @@ TEST_CASE("ScoreManager: invalid result earns 0 stars")
 
 TEST_CASE("ScoreManager: route heat above capacity exhausts the budget and earns 0 stars")
 {
-    // Capacity for reference 7 is 13. Heat exactly 13 is still within budget.
     LevelData level = makeLevel(MissionKind::Route, 7, 1);
     ScoreManager sm;
     sm.startLevel(&level);
@@ -156,7 +152,6 @@ TEST_CASE("ScoreManager: default selection budget is 7 mistakes regardless of pe
 
 TEST_CASE("ScoreManager: selection penalty still adds to heat per mistake")
 {
-    // Penalty 2 with a budget of 3 mistakes: heat grows by 2 each time, exhaustion is by count.
     LevelData level = makeLevel(MissionKind::Selection, 0, 2);
     level.mistakeBudget = 3;
     ScoreManager sm;

@@ -1,12 +1,9 @@
-// gui/widgets/LevelBanner.h
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "Button.h"   
 
 using LevelBannerCallback = void (*)(void*);
 
-// One tall banner card on the level select screen. Knows nothing about
-// levels or saves: the owner sets number, stars, locked and selected state.
 class LevelBanner 
 {
 public:
@@ -41,7 +38,7 @@ public:
     static const int StateHover = 1;
     static const int StatePressed = 2;
 
-    void applyLayout(float s); // s = current visual scale (about 0.8..1.05)
+    void applyLayout(float s);
     void buildStars();
 
     sf::Vector2f m_center;
@@ -52,20 +49,20 @@ public:
     int m_stars = 0;
 
     int m_state = StateIdle;
-    float m_hoverAmt = 0.f; // 0..1 eased
-    float m_selAmt = 0.f;   // 0..1 eased (drives scale and colour)
-    float m_time = 0.f;     // glow pulse
+    float m_hoverAmt = 0.f;
+    float m_selAmt = 0.f;
+    float m_time = 0.f;
 
-    sf::Sprite m_glow; // same banner texture, bigger, red, pulsing
+    sf::Sprite m_glow;
     sf::Sprite m_banner;
     sf::Sprite m_skull;
 
-    sf::Text m_head;   // "LEVEL"
-    sf::Text m_num;    // big number
-    sf::Text m_status; // OPEN / LOCKED / CLEARED / BOSS
+    sf::Text m_head;
+    sf::Text m_num;
+    sf::Text m_status;
 
     sf::ConvexShape m_star[3];
-    sf::RectangleShape m_lockBody; // padlock from shapes
+    sf::RectangleShape m_lockBody;
     sf::CircleShape m_lockShackle;
 
     LevelBannerCallback m_onClick = nullptr;

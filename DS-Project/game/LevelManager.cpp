@@ -7,12 +7,10 @@
 
 namespace
 {
-    // Campaign shape: five acts with two missions each.
     inline const int kLevelCount = 10;
     inline const int kActCount = 5;
     inline const int kMissionsPerAct = 2;
 
-    // Stores a message in *errorOut when the caller asks for it. Always returns false.
     bool setError(std::string* errorOut, const std::string& message)
     {
         if (errorOut != nullptr)
@@ -22,13 +20,11 @@ namespace
         return false;
     }
 
-    // Builds the expected level id for an act and mission number, for example "2.2".
     std::string expectedId(int act, int mission)
     {
         return std::to_string(act) + "." + std::to_string(mission);
     }
 
-    // Computes the reference cost of a route level with its own algorithm. Returns false if no route exists.
     bool referenceCost(const LevelData& level, int* outCost)
     {
         IntArray path;
@@ -104,7 +100,6 @@ bool LevelManager::loadAll(const std::string& levelsDir, std::string* errorOut)
                 return setError(errorOut, "level id '" + found + "' in " + path + " should be '" + wanted + "'");
             }
 
-            // Ownership of the graph moves into m_levels. The act array keeps only a null pointer there.
             m_levels[index] = actLevels[mission];
             actLevels[mission].graph = nullptr;
 

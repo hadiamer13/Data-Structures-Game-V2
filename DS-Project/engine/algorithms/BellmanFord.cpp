@@ -4,11 +4,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by Bellman-Ford.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -283,7 +281,6 @@ void BellmanFord::relaxArc(int arc)
 
     if (m_pass == m_graph->vertexCount())
     {
-        // Still relaxable on the check pass: a negative cycle is reachable from the source.
         m_negCycle = true;
         m_reason = Reason::NegativeCycle;
         emitEvent(m_log, makeEvent(EventType::NEG_CYCLE, to, edgeId, from, kNull, kNull));

@@ -16,13 +16,10 @@ namespace
         inline const int Restart = 2;
     }
 
-    // Seconds the finished board stays on screen before the result screen opens.
     inline const float kResultDelaySeconds = 1.2f;
 
-    // Half-size of the outline drawn around a highlighted district in the tutorial.
     inline const float kVertexHighlightHalf = 26.f;
 
-    // Index of mission 1.1, the representation mission with the question panel.
     inline const int kRepresentationMission = 0;
 
     PlayerAction makeAction(int kind)
@@ -66,7 +63,6 @@ namespace
         }
     }
 
-    // Builds the picture drawn during 5.1 and 5.2: the algorithm's visited set plus the player's marks.
     void buildMarkView(AlgoState* view, const AlgoState& source, const IntArray& markedVertices,
         const IntArray& markedEdges, int vertexCount)
     {
@@ -137,7 +133,6 @@ LevelScreen::LevelScreen(AppContext* context)
     m_result.setFrame(&context->assets->buttonFrame());
     m_result.setEnabled(false);
 
-    // The click-help line sits between the canvas and the buttons.
     m_guidance.setFont(context->assets->font());
     m_guidance.setCharacterSize(15);
     m_guidance.setFillColor(Theme::Current);
@@ -165,7 +160,6 @@ LevelScreen::LevelScreen(AppContext* context)
         m_options[i].setFrame(&context->assets->buttonFrame());
     }
 
-    // The view copy is sized to the level's districts once, then overwritten on every refresh.
     resetState(&m_viewState);
     int vertexCount = (level != nullptr && level->graph != nullptr) ? level->graph->vertexCount() : 0;
     for (int v = 0; v < vertexCount; ++v)
@@ -178,7 +172,6 @@ LevelScreen::LevelScreen(AppContext* context)
     refreshGuidance();
     refreshQuestions();
 
-    // The tutorial opens on the first visit to a mission, or when the briefing asked for it.
     int missionIndex = context->selectedMission;
     bool validMission = missionIndex >= 0 && missionIndex < 10;
     if (context->howToPlayRequested || (validMission && !context->howToPlaySeen[missionIndex]))
@@ -190,7 +183,6 @@ LevelScreen::LevelScreen(AppContext* context)
 
 void LevelScreen::handleEvent(const sf::Event& event)
 {
-    // While the tutorial is open it takes every event, including Escape (which closes it first).
     if (m_tutorial.isActive())
     {
         m_tutorial.handleEvent(event, *m_context->window);
@@ -240,7 +232,6 @@ void LevelScreen::handleEvent(const sf::Event& event)
 
 void LevelScreen::update(float dt)
 {
-    // While the tutorial is open the level is frozen: the animation and the result timer do not run.
     if (m_tutorial.isActive())
     {
         bool valid = false;
@@ -262,7 +253,6 @@ void LevelScreen::update(float dt)
         }
     }
 
-    // The result opens by itself once the level ends. VIEW RESULT is still there as a shortcut.
     if (!m_leaving && m_context->session != nullptr && m_context->session->finished())
     {
         m_finishTimer += dt;
@@ -394,8 +384,6 @@ void LevelScreen::chooseOption(int index)
     afterAction(result.events);
 }
 
-// Routes one click on the canvas to the element the current mission accepts.
-// Clicks on anything else do nothing, so they are not counted as mistakes.
 void LevelScreen::handleCanvasClick(sf::Vector2f point)
 {
     if (m_context->session == nullptr || m_context->session->finished())
@@ -430,7 +418,6 @@ void LevelScreen::handleCanvasClick(sf::Vector2f point)
         return;
     }
 
-    // Districts are checked before streets, because a district sits where its streets meet.
     int vertex = wantsVertex ? m_renderer.pickVertex(point) : kNull;
     int edge = kNull;
     if (vertex < 0 && wantsEdge)
@@ -465,7 +452,6 @@ void LevelScreen::sendClick(int actionKind, int vertex, int edge)
     action.choice = actionKind == ActionKind::SelectVertex ? vertex : edge;
     ActionResult result = m_context->session->apply(action);
 
-    // A correct mark stays on the canvas for 5.1 and 5.2.
     if (result.accepted && isIdentificationLevel())
     {
         if (vertex >= 0)
@@ -480,7 +466,6 @@ void LevelScreen::sendClick(int actionKind, int vertex, int edge)
     afterAction(result.events);
 }
 
-// Shared refresh after any session call: log the new events, then redraw every panel.
 void LevelScreen::afterAction(const AlgoEventArray* events)
 {
     if (m_context->session == nullptr)
@@ -529,7 +514,6 @@ void LevelScreen::openTutorial()
     }
 }
 
-// Returns the on-screen rectangle that the current tutorial step points at.
 sf::FloatRect LevelScreen::tutorialTarget(bool* valid) const
 {
     *valid = false;
@@ -597,7 +581,6 @@ sf::FloatRect LevelScreen::tutorialTarget(bool* valid) const
     }
     if (step->highlight == HighlightKind::Hud || step->highlight == HighlightKind::Message)
     {
-        // The session message is shown in the HUD status box.
         *valid = true;
         return m_hud.bounds();
     }
@@ -634,7 +617,6 @@ void LevelScreen::refreshHud()
         m_context->session->message());
 }
 
-// Shows where to click while playing, or the outcome once the level has ended.
 void LevelScreen::refreshGuidance()
 {
     if (m_context->session == nullptr)
@@ -699,7 +681,6 @@ void LevelScreen::refreshState()
         m_renderer.setState(&sessionState);
     }
 
-    // Blue streets are the choices the player may click now (Kruskal and Prim).
     m_candidateEdges.clear();
     IntArray choices;
     bool choicesAreEdges = false;

@@ -18,7 +18,6 @@ public:
     void update(float dt);
     void draw(sf::RenderTarget& target) const;
 
-    // Returns the bounds of a toolbar button: 0 Run, 1 Step, 2 Restart. Empty rect if out of range.
     sf::FloatRect buttonBounds(int index) const
     {
         if (index < 0 || index >= 3)

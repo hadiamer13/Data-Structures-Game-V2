@@ -1,11 +1,5 @@
 #pragma once
 
-// One step record written by an algorithm into an AlgoEventArray log.
-// Field meanings depend on the event type:
-//   RELAX:       edge = edge id, value = old dist, aux = new dist, vertex = edge's target
-//   CHOOSE:      vertex = chosen vertex
-//   PUSH_FLOW:   edge = edge id, value = amount pushed
-// Unused fields are set to kNull.
 #include "Types.h"
 
 struct AlgoEvent
@@ -18,7 +12,6 @@ struct AlgoEvent
     int aux;
 };
 
-// Event type constants written into AlgoEvent::type.
 namespace EventType
 {
     inline const int VISIT = 0;
@@ -45,7 +38,6 @@ namespace EventType
     inline const int DONE = 21;
 }
 
-// Builds an event with all six fields set. Pass kNull for fields that are not used.
 inline AlgoEvent makeEvent(int type, int vertex, int edge, int other, int value, int aux)
 {
     AlgoEvent ev;

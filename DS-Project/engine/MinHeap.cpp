@@ -2,7 +2,6 @@
 
 #include "../contracts/Util.h"
 
-// Start capacity of the heap buffer. Grows by doubling.
 inline const int kHeapStartCapacity = 8;
 
 MinHeap::MinHeap()

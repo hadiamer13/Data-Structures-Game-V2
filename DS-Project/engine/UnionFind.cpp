@@ -26,14 +26,12 @@ int UnionFind::find(int x)
         return kNull;
     }
 
-    // First pass: walk up to the root.
     int root = x;
     while (m_parent.get(root) != root)
     {
         root = m_parent.get(root);
     }
 
-    // Second pass: point every node on the path directly at the root.
     int current = x;
     while (current != root)
     {
@@ -53,7 +51,6 @@ bool UnionFind::unite(int a, int b)
         return false;
     }
 
-    // Attach the root with the smaller rank under the other root.
     if (m_rank.get(rootA) < m_rank.get(rootB))
     {
         swapInt(&rootA, &rootB);

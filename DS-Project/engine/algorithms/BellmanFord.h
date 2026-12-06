@@ -1,11 +1,5 @@
 #pragma once
 
-// Bellman-Ford single-source shortest paths as a resumable step machine.
-// One step relaxes one arc. A pass is one sweep over every arc. Passes 1 to V-1 relax distances,
-// and pass V only checks for a negative cycle. Negative weights are allowed and are never changed here.
-// Records the edge used to reach each vertex, so the route's exact edge IDs are known.
-// Only vertices reached from the source are relaxed, so an unreachable negative cycle is never reported.
-
 #include "../../contracts/AlgoEventArray.h"
 #include "../../contracts/AlgoResult.h"
 #include "../../contracts/AlgoState.h"
@@ -29,10 +23,8 @@ public:
     int distanceTo(int vertex) const;
     int parentOf(int vertex) const;
 
-    // Fills outVertices with the path from the source to target and outCost with its cost.
     bool pathTo(int target, IntArray* outVertices, int* outCost);
 
-    // Fills outEdges with the edge IDs of that path, in order from the source.
     bool pathEdgesTo(int target, IntArray* outEdges);
 
     int lastReason() const;

@@ -1,11 +1,5 @@
 #pragma once
 
-// Read-only picture of an algorithm's progress, used by the GUI.
-// Holds only public fields. Arrays are cleared with resetState.
-//
-// queue:  stored entries. Live entries are queue[queueHead .. size).
-// stack:  stored entries. Live entries are stack[0 .. stackTop).
-// Entries outside the live range are history and must not be shown as current.
 #include "Types.h"
 #include "Containers.h"
 
@@ -30,7 +24,6 @@ struct AlgoState
     int algorithm;
 };
 
-// Clears all arrays and sets the live counts, current, phase and algorithm to their empty values.
 inline void resetState(AlgoState* s)
 {
     s->queue.clear();

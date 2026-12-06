@@ -4,11 +4,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the cut finder.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -65,7 +63,6 @@ void CutFinder::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
         m_isArticulation.push(0);
         m_state->visited.push(StateConst::Unvisited);
         m_state->parent.push(kNull);
-        // dist holds the discovery number of each vertex; kNull means not reached yet.
         m_state->dist.push(kNull);
     }
 
@@ -77,7 +74,6 @@ void CutFinder::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
 
     if (!m_valid)
     {
-        // Invalid input: bridges and articulation points are defined for undirected graphs only.
         m_finished = true;
         m_state->phase = PhaseDone;
     }
@@ -202,7 +198,6 @@ void CutFinder::discoverVertex(int vertex, int parent, int edge)
 
 void CutFinder::examineEdge(int u, int edge)
 {
-    // Skip the edge we arrived by. Matching by edge id (not parent vertex) keeps parallel edges correct.
     if (edge == m_parentEdge.get(u))
     {
         return;
@@ -216,7 +211,6 @@ void CutFinder::examineEdge(int u, int edge)
 
     if (m_disc.get(w) == kNull)
     {
-        // Tree edge: the root of a DFS tree counts its children for the root articulation rule.
         if (m_state->parent.get(u) == kNull)
         {
             ++m_rootChildren;
@@ -225,7 +219,6 @@ void CutFinder::examineEdge(int u, int edge)
         return;
     }
 
-    // Back edge (or an edge to an already finished descendant): u can reach w's discovery time.
     int lowBefore = m_low.get(u);
     m_low.set(u, minI(lowBefore, m_disc.get(w)));
     if (m_low.get(u) != lowBefore)
@@ -243,7 +236,6 @@ void CutFinder::finishVertex(int u)
     int p = m_state->parent.get(u);
     if (p == kNull)
     {
-        // u is a DFS root: it is an articulation point only if it has at least two DFS children.
         if (m_rootChildren >= 2)
         {
             markArticulation(u);
@@ -251,16 +243,13 @@ void CutFinder::finishVertex(int u)
         return;
     }
 
-    // u is a child of p: propagate its low-link upward.
     m_low.set(p, minI(m_low.get(p), m_low.get(u)));
 
-    // Tree edge p-u is a bridge when nothing below u reaches p or above.
     if (m_low.get(u) > m_disc.get(p))
     {
         markBridge(m_parentEdge.get(u));
     }
 
-    // A non-root p is an articulation point when its child u cannot reach above p.
     if (m_state->parent.get(p) != kNull && m_low.get(u) >= m_disc.get(p))
     {
         markArticulation(p);

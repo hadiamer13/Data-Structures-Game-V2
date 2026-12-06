@@ -10,7 +10,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -19,7 +18,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -33,8 +31,6 @@ namespace
         return count;
     }
 }
-
-// ---------------------------------------------------------------- BFS
 
 TEST_CASE("BFS: path 0-1-2-3 reaches all vertices with correct level and parent")
 {
@@ -59,7 +55,7 @@ TEST_CASE("BFS: path 0-1-2-3 reaches all vertices with correct level and parent"
     CHECK(bfs.parentOf(0) == kNull);
 
     Validator validator;
-    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true); // Phase 14 check
+    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true);
 }
 
 TEST_CASE("BFS: disconnected graph reaches only the source's component")
@@ -82,7 +78,7 @@ TEST_CASE("BFS: disconnected graph reaches only the source's component")
     CHECK(countComponents(&g) == 2);
 
     Validator validator;
-    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true); // Phase 14 check
+    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true);
 }
 
 TEST_CASE("BFS: single vertex with no edges reaches only itself")
@@ -104,7 +100,7 @@ TEST_CASE("BFS: single vertex with no edges reaches only itself")
     CHECK(hasUndirectedCycle(&g) == false);
 
     Validator validator;
-    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true); // Phase 14 check
+    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true);
 }
 
 TEST_CASE("BFS: directed edges are followed only in their direction")
@@ -131,8 +127,8 @@ TEST_CASE("BFS: directed edges are followed only in their direction")
     CHECK(fromZeroBfs.levelOf(2) == 2);
 
     Validator validator;
-    CHECK(validator.checkTraversal(&g, &fromTwo.visited, &fromTwo.parent, 2) == true); // Phase 14 check
-    CHECK(validator.checkTraversal(&g, &fromZero.visited, &fromZero.parent, 0) == true); // Phase 14 check
+    CHECK(validator.checkTraversal(&g, &fromTwo.visited, &fromTwo.parent, 2) == true);
+    CHECK(validator.checkTraversal(&g, &fromZero.visited, &fromZero.parent, 0) == true);
 }
 
 TEST_CASE("BFS: step by step performs work, then returns false with the queue fully dequeued")
@@ -167,7 +163,6 @@ TEST_CASE("BFS: step by step performs work, then returns false with the queue fu
 
 TEST_CASE("BFS: each reachable vertex is visited exactly once")
 {
-    // Edges: 0-1, 0-2, 1-2, 2-3, a self loop on 3, and a parallel copy of 0-1.
     Graph g;
     g.init(4, false);
     addVertices(&g, 4);
@@ -184,7 +179,6 @@ TEST_CASE("BFS: each reachable vertex is visited exactly once")
     bfs.init(&g, 0, &state, &log);
     bfs.run();
 
-    // The source is announced by PUSH, every other reached vertex by one VISIT.
     CHECK(bfs.reachableCount() == 4);
     CHECK(countEvents(log, EventType::VISIT) + 1 == bfs.reachableCount());
 
@@ -208,7 +202,7 @@ TEST_CASE("BFS: each reachable vertex is visited exactly once")
     }
 
     Validator validator;
-    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true); // Phase 14 check
+    CHECK(validator.checkTraversal(&g, &state.visited, &state.parent, 0) == true);
 }
 
 TEST_CASE("BFS: nullptr log does not crash")
@@ -241,8 +235,6 @@ TEST_CASE("BFS: invalid source finishes immediately")
     CHECK(bfs.reachableCount() == 0);
     CHECK(bfs.step() == false);
 }
-
-// ---------------------------------------------------------------- DFS
 
 TEST_CASE("DFS: path 0-1-2-3 discovers vertices in order")
 {
@@ -315,8 +307,6 @@ TEST_CASE("DFS: step by step ends with an empty stack and a DONE event")
     CHECK(log.get(log.size() - 1).type == EventType::DONE);
 }
 
-// ---------------------------------------------------------------- Components
-
 TEST_CASE("Components: isolated vertices each count as their own component")
 {
     Graph g;
@@ -325,8 +315,6 @@ TEST_CASE("Components: isolated vertices each count as their own component")
 
     CHECK(countComponents(&g) == 3);
 }
-
-// ---------------------------------------------------------------- Cycle detection
 
 TEST_CASE("Cycle: star tree has no undirected cycle and emits no CYCLE_FOUND")
 {
@@ -390,7 +378,6 @@ TEST_CASE("Cycle: two parallel edges between the same vertices form a cycle")
 
 TEST_CASE("Cycle: detection covers every component, not only the first")
 {
-    // Component one is the path 0-1. Component two is the triangle 2-3-4.
     Graph g;
     g.init(5, false);
     addVertices(&g, 5);

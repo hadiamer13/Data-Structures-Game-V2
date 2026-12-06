@@ -12,7 +12,6 @@
 
 namespace
 {
-    // Adds count vertices with the label "v" and zero coordinates.
     void addVertices(Graph* g, int count)
     {
         for (int i = 0; i < count; ++i)
@@ -21,7 +20,6 @@ namespace
         }
     }
 
-    // Counts events of one type in a log.
     int countEvents(const AlgoEventArray& log, int type)
     {
         int count = 0;
@@ -35,8 +33,6 @@ namespace
         return count;
     }
 
-    // Sums the weights of the edges between consecutive path vertices.
-    // Returns kInfDist if a consecutive pair has no edge.
     int pathWeight(const Graph& g, const IntArray& path)
     {
         int total = 0;
@@ -66,7 +62,6 @@ namespace
 
 TEST_CASE("Dijkstra: two paths to vertex 3, the cheaper one (0-2-3, cost 4) wins")
 {
-    // Paths: 0->1->3 costs 1+5=6. 0->2->3 costs 2+2=4.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);
@@ -139,7 +134,6 @@ TEST_CASE("Dijkstra: zero-weight edge contributes nothing to the distance")
 
 TEST_CASE("Dijkstra: an edge weight that would overflow is not relaxed")
 {
-    // 1000000001 is above kInfDist, so vertex 1 must stay unreached.
     Graph g;
     g.init(2, true);
     addVertices(&g, 2);
@@ -206,7 +200,6 @@ TEST_CASE("Dijkstra: path cost equals the sum of its edge weights")
 
 TEST_CASE("Dijkstra: after the first step, bestChoices returns the nearest neighbour")
 {
-    // From source 0: neighbour 1 is at distance 1, neighbour 2 at distance 4.
     Graph g;
     g.init(4, true);
     addVertices(&g, 4);
@@ -238,7 +231,6 @@ TEST_CASE("Dijkstra: after the first step, bestChoices returns the nearest neigh
 
 TEST_CASE("Dijkstra: bestChoices returns every tied minimum")
 {
-    // Vertices 1 and 2 are both at distance 2 from source 0.
     Graph g;
     g.init(3, true);
     addVertices(&g, 3);

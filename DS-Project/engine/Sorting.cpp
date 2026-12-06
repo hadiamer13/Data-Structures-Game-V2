@@ -2,8 +2,6 @@
 
 namespace
 {
-    // Merges the sorted ranges [lo, mid) and [mid, hi) back into keys and ids.
-    // Takes from the left range when keys are equal, which keeps the sort stable.
     void mergeRanges(IntArray* keys, IntArray* ids, IntArray* tmpKeys, IntArray* tmpIds,
         int lo, int mid, int hi)
     {
@@ -51,7 +49,6 @@ namespace
         }
     }
 
-    // Sorts the half-open index range [lo, hi) by splitting it and merging the halves.
     void sortRange(IntArray* keys, IntArray* ids, IntArray* tmpKeys, IntArray* tmpIds, int lo, int hi)
     {
         if (hi - lo < 2)

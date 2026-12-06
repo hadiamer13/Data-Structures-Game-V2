@@ -11,7 +11,6 @@ public:
     void setValues(int heat, int mistakes, int mistakeTotal, const sf::String& status);
     void draw(sf::RenderTarget& target) const;
 
-    // Returns the bounds of the whole HUD panel.
     sf::FloatRect bounds() const
     {
         return m_panel.getGlobalBounds();

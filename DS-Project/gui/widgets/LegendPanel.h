@@ -2,8 +2,6 @@
 
 #include <SFML/Graphics.hpp>
 
-// Toggleable key panel. Explains every label the renderer draws, the colour meanings,
-// and the HUD terms. Hidden by default so it never covers the graph canvas.
 class LegendPanel
 {
 public:

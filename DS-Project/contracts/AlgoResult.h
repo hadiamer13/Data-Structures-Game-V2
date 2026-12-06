@@ -1,10 +1,8 @@
 #pragma once
 
-// Final output of an algorithm run, checked by Validator.
 #include "Types.h"
 #include "Containers.h"
 
-// Reason codes explaining an algorithm result.
 namespace Reason
 {
     inline const int None = 0;
@@ -31,7 +29,6 @@ struct AlgoResult
     int reason;
 };
 
-// Clears all arrays and resets scalar fields to kNull, false, or Reason::None.
 inline void resetResult(AlgoResult* r)
 {
     r->cost = kNull;

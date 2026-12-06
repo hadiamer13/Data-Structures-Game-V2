@@ -2,11 +2,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the spanning tree algorithms.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -15,8 +13,6 @@ namespace
         }
     }
 }
-
-// ---------------------------------------------------------------- KruskalMst
 
 KruskalMst::KruskalMst()
 {
@@ -58,7 +54,6 @@ void KruskalMst::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
         return;
     }
 
-    // Keys are weights and ids are edge ids. mergeSortByKey keeps each id with its weight.
     int edgeCount = g->edgeCount();
     for (int e = 0; e < edgeCount; ++e)
     {
@@ -138,8 +133,6 @@ bool KruskalMst::bestChoices(IntArray* out) const
     }
     out->clear();
 
-    // Sorted order means the first unconsidered edge that joins two components has the smallest weight.
-    // Later edges with the same weight are also valid choices.
     int n = m_sortedEdges.size();
     int first = m_cursor;
     while (first < n && !joinsDifferentSets(first))
@@ -188,9 +181,6 @@ bool KruskalMst::applyChoice(int edge)
         return false;
     }
 
-    // Find the position of the chosen edge in the sorted order and bring it to the cursor.
-    // Its weight equals the minimum, so every entry between the cursor and that position has the same
-    // weight, and moving it forward keeps the order sorted.
     int n = m_sortedEdges.size();
     int position = kNull;
     for (int pos = m_cursor; pos < n; ++pos)
@@ -273,15 +263,12 @@ void KruskalMst::rejectEdge(int edge, int from, int to)
 
 void KruskalMst::finish()
 {
-    // After every edge is considered, one component means connected; more means a forest.
     m_forest = m_components.componentCount() > 1;
     m_finished = true;
     m_state->phase = PhaseDone;
     m_state->current = kNull;
     emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
 }
-
-// ---------------------------------------------------------------- PrimMst
 
 PrimMst::PrimMst()
 {
@@ -348,7 +335,6 @@ bool PrimMst::step()
     int entry = kNull;
     if (!m_heap.pop(&key, &entry))
     {
-        // The current tree has no crossing edges left. Start a new tree or finish.
         int next = nextUntouchedVertex();
         if (next == kNull)
         {
@@ -359,7 +345,6 @@ bool PrimMst::step()
         return true;
     }
 
-    // Lazy deletion: an entry whose target joined the tree meanwhile is stale and skipped silently.
     if (isInTree(m_entryTo.get(entry)))
     {
         return true;
@@ -432,7 +417,6 @@ bool PrimMst::bestChoices(IntArray* out) const
         return false;
     }
 
-    // Find the smallest crossing weight, then collect every crossing edge with that weight.
     int edgeCount = m_graph->edgeCount();
     bool found = false;
     int best = kInfDist;
@@ -537,8 +521,6 @@ void PrimMst::pushIncident(int vertex)
             continue;
         }
 
-        // The heap stores (weight, entry index). The entry index points into three parallel arrays
-        // that hold the edge id and both endpoints. This keeps the heap a plain (key, vertex) structure.
         int entry = m_entryEdge.size();
         m_entryEdge.push(edge);
         m_entryFrom.push(vertex);
@@ -595,8 +577,6 @@ void PrimMst::acceptEdgeById(int edge)
     m_total = m_total + e->weight;
     emitEvent(m_log, makeEvent(EventType::ACCEPT_EDGE, isInTree(from) ? from : to, edge, target, e->weight, kNull));
 
-    // The new vertex may have edges leading outside the tree. Push them so the heap stays complete.
-    // Stale heap entries from earlier are still skipped by step() through the lazy-deletion check.
     pushIncident(target);
 }
 

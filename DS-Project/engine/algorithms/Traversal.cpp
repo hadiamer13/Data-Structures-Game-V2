@@ -2,11 +2,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the traversal algorithms.
     inline const int PhaseExploring = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -15,7 +13,6 @@ namespace
         }
     }
 
-    // Returns the vertex reached by following an edge from the vertex from, or kNull if the edge is unknown.
     int neighbourOf(const Graph* g, int edge, int from)
     {
         const GraphEdge* e = g->edgeAt(edge);
@@ -30,7 +27,6 @@ namespace
         return g->otherEnd(edge, from);
     }
 
-    // Resets the state for a traversal of vertexCount vertices.
     void prepareState(AlgoState* state, int vertexCount)
     {
         resetState(state);
@@ -44,8 +40,6 @@ namespace
         }
     }
 }
-
-// ---------------------------------------------------------------- BfsTraversal
 
 BfsTraversal::BfsTraversal()
 {
@@ -189,7 +183,6 @@ bool BfsTraversal::applyChoice(int vertex)
     {
         return false;
     }
-    // A click visits the district and expands all of its streets at once.
     dequeueFront();
     while (m_edgeCursor < m_graph->adjacencyCount(m_current))
     {
@@ -218,7 +211,6 @@ void BfsTraversal::dequeueFront()
 {
     m_current = m_state->queue.get(m_head);
     ++m_head;
-    // The live queue starts at queueHead, so the panel never shows dequeued entries.
     m_state->queueHead = m_head;
     m_edgeCursor = 0;
     m_state->current = m_current;
@@ -251,8 +243,6 @@ void BfsTraversal::finishTraversal()
     m_state->current = kNull;
     emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
 }
-
-// ---------------------------------------------------------------- DfsTraversal
 
 DfsTraversal::DfsTraversal()
 {
@@ -498,8 +488,6 @@ void DfsTraversal::examineEdge(int u)
     m_state->current = neighbour;
 }
 
-// Pops every top vertex that has no unvisited neighbour left, and finishes when the stack empties.
-// Popping dead ends early means the player always has a legal click or the level is complete.
 void DfsTraversal::settleExhausted()
 {
     while (m_stackTop > 0 && candidateCount() == 0)
@@ -519,8 +507,6 @@ void DfsTraversal::finish()
     m_state->current = kNull;
     emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
 }
-
-// ---------------------------------------------------------------- Free functions
 
 int countComponents(const Graph* g)
 {

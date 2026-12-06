@@ -4,11 +4,9 @@
 
 namespace
 {
-    // Values written to AlgoState::phase by the flow solver.
     inline const int PhaseRunning = 0;
     inline const int PhaseDone = 1;
 
-    // Appends an event to the log. Passing nullptr disables logging.
     void emitEvent(AlgoEventArray* log, const AlgoEvent& event)
     {
         if (log != nullptr)
@@ -17,13 +15,11 @@ namespace
         }
     }
 
-    // Forward arcs sit at even indices and their reverse arcs at odd indices.
     bool isForwardArc(int arc)
     {
         return arc % 2 == 0;
     }
 
-    // A network is valid when it is directed, both terminals exist, and no capacity is negative.
     bool isValidNetwork(const Graph* g, int source, int sink)
     {
         if (!g->isDirected())
@@ -109,7 +105,6 @@ void EdmondsKarp::init(const Graph* g, int source, int sink, AlgoState* state, A
     m_state->visited.set(source, StateConst::Visited);
     if (source == sink)
     {
-        // Equal terminals need no augmenting path: the flow is 0 and the source side is {source}.
         finish();
     }
 }
@@ -148,7 +143,6 @@ int EdmondsKarp::flowValue() const
 
 int EdmondsKarp::flowOnEdge(int edgeId) const
 {
-    // The reverse arc of edge e starts at 0 and gains exactly the flow pushed through e.
     int reverseArc = 2 * edgeId + 1;
     if (edgeId < 0 || reverseArc >= m_arcCap.size())
     {
@@ -278,7 +272,6 @@ int EdmondsKarp::bottleneckOnPath() const
     {
         int arc = m_parentArc.get(v);
         bottleneck = minI(bottleneck, m_arcCap.get(arc));
-        // The reverse arc of arc points back to the tail of arc, so walking it moves one vertex back.
         v = m_arcTo.get(m_arcPair.get(arc));
     }
     return bottleneck;
