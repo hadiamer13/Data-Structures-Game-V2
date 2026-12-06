@@ -84,6 +84,34 @@
         "weight": 1,
         "capacity": 0
       }
+    ],
+    "questions": [
+      {
+        "prompt": "How many streets lead out of Market?",
+        "type": "degree",
+        "vertex": 1
+      },
+      {
+        "prompt": "How many streets lead out of Vault?",
+        "type": "degree",
+        "vertex": 0
+      },
+      {
+        "prompt": "How many streets are there in total?",
+        "type": "edge_count"
+      },
+      {
+        "prompt": "Is there a street directly between Vault and Harbor?",
+        "type": "has_edge",
+        "vertex": 0,
+        "other": 3
+      },
+      {
+        "prompt": "Is there a street directly between Market and Docks?",
+        "type": "has_edge",
+        "vertex": 1,
+        "other": 2
+      }
     ]
   },
   {

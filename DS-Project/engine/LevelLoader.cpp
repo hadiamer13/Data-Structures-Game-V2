@@ -182,6 +182,99 @@ namespace
         return false;
     }
 
+    // Maps a question type name from the level file to a QuestionType value.
+    bool mapQuestionType(const std::string& name, int* out)
+    {
+        if (name == "degree")
+        {
+            *out = QuestionType::Degree;
+            return true;
+        }
+        if (name == "edge_count")
+        {
+            *out = QuestionType::EdgeCount;
+            return true;
+        }
+        if (name == "has_edge")
+        {
+            *out = QuestionType::HasEdge;
+            return true;
+        }
+        return false;
+    }
+
+    // Reads the optional "questions" array. Vertex ids are checked against the built graph.
+    bool readQuestions(const JsonValue* root, const Graph* graph, LevelData* level, std::string* errorOut)
+    {
+        level->questionCount = 0;
+        JsonValue* list = root->findKey("questions");
+        if (list == nullptr)
+        {
+            return true;
+        }
+        if (list->type() != JsonType::Array)
+        {
+            return setError(errorOut, "field 'questions' must be an array");
+        }
+        int count = list->arraySize();
+        if (count > kMaxQuestions)
+        {
+            return setError(errorOut, "a level may hold at most " + std::to_string(kMaxQuestions) + " questions");
+        }
+
+        for (int i = 0; i < count; ++i)
+        {
+            const JsonValue* item = list->arrayAt(i);
+            std::string where = "question " + std::to_string(i);
+            if (item->type() != JsonType::Object)
+            {
+                return setError(errorOut, where + " must be an object");
+            }
+
+            QuestionData& question = level->questions[i];
+            std::string typeName;
+            if (!readString(item, "prompt", &question.prompt, errorOut))
+            {
+                return false;
+            }
+            if (!readString(item, "type", &typeName, errorOut))
+            {
+                return false;
+            }
+            if (!mapQuestionType(typeName, &question.type))
+            {
+                return setError(errorOut, where + " has unknown type '" + typeName + "'");
+            }
+
+            question.vertex = kNull;
+            question.other = kNull;
+            if (question.type != QuestionType::EdgeCount)
+            {
+                if (!readInt(item, "vertex", &question.vertex, errorOut))
+                {
+                    return false;
+                }
+                if (graph->vertexAt(question.vertex) == nullptr)
+                {
+                    return setError(errorOut, where + " has an invalid 'vertex' id");
+                }
+            }
+            if (question.type == QuestionType::HasEdge)
+            {
+                if (!readInt(item, "other", &question.other, errorOut))
+                {
+                    return false;
+                }
+                if (graph->vertexAt(question.other) == nullptr)
+                {
+                    return setError(errorOut, where + " has an invalid 'other' id");
+                }
+            }
+            level->questionCount = i + 1;
+        }
+        return true;
+    }
+
     // Builds the graph from the vertex and edge arrays. Checks ids, order and ranges.
     bool buildGraph(const JsonValue* verticesJson, const JsonValue* edgesJson, bool directed,
         Graph* graph, std::string* errorOut)
@@ -301,6 +394,8 @@ namespace
         std::string algorithmName;
         LevelData level;
         level.graph = nullptr;
+        level.mistakeBudget = kDefaultMistakeBudget;
+        level.questionCount = 0;
 
         if (!readString(root, "id", &level.id, errorOut))
         {
@@ -374,6 +469,23 @@ namespace
         {
             delete graph;
             return setError(errorOut, "'target' is not a valid vertex id");
+        }
+
+        JsonValue* budgetValue = root->findKey("mistakeBudget");
+        if (budgetValue != nullptr)
+        {
+            if (budgetValue->type() != JsonType::Int || budgetValue->intValue() < 1)
+            {
+                delete graph;
+                return setError(errorOut, "field 'mistakeBudget' must be a positive integer");
+            }
+            level.mistakeBudget = budgetValue->intValue();
+        }
+
+        if (!readQuestions(root, graph, &level, errorOut))
+        {
+            delete graph;
+            return false;
         }
 
         level.graph = graph;

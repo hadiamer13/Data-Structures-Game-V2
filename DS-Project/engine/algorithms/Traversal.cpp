@@ -16,7 +16,6 @@ namespace
     }
 
     // Returns the vertex reached by following an edge from the vertex from, or kNull if the edge is unknown.
-    // Directed adjacency lists hold only outgoing edges, so the target is the 'to' end.
     int neighbourOf(const Graph* g, int edge, int from)
     {
         const GraphEdge* e = g->edgeAt(edge);
@@ -31,7 +30,7 @@ namespace
         return g->otherEnd(edge, from);
     }
 
-    // Resets the state for a traversal of vertexCount vertices: all unvisited, no parents, no distances.
+    // Resets the state for a traversal of vertexCount vertices.
     void prepareState(AlgoState* state, int vertexCount)
     {
         resetState(state);
@@ -103,6 +102,10 @@ bool BfsTraversal::step()
         return true;
     }
     m_current = kNull;
+    if (m_head >= m_state->queue.size())
+    {
+        finishTraversal();
+    }
     return true;
 }
 
@@ -125,11 +128,7 @@ int BfsTraversal::reachableCount() const
 
 int BfsTraversal::levelOf(int vertex) const
 {
-    if (m_state == nullptr)
-    {
-        return kNull;
-    }
-    if (m_state->visited.get(vertex) != StateConst::Visited)
+    if (m_state == nullptr || m_state->visited.get(vertex) != StateConst::Visited)
     {
         return kNull;
     }
@@ -190,7 +189,17 @@ bool BfsTraversal::applyChoice(int vertex)
     {
         return false;
     }
+    // A click visits the district and expands all of its streets at once.
     dequeueFront();
+    while (m_edgeCursor < m_graph->adjacencyCount(m_current))
+    {
+        examineEdge();
+    }
+    m_current = kNull;
+    if (m_head >= m_state->queue.size())
+    {
+        finishTraversal();
+    }
     return true;
 }
 
@@ -198,13 +207,9 @@ bool BfsTraversal::popNext()
 {
     if (m_head >= m_state->queue.size())
     {
-        m_finished = true;
-        m_state->phase = PhaseDone;
-        m_state->current = kNull;
-        emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
+        finishTraversal();
         return false;
     }
-
     dequeueFront();
     return true;
 }
@@ -213,6 +218,8 @@ void BfsTraversal::dequeueFront()
 {
     m_current = m_state->queue.get(m_head);
     ++m_head;
+    // The live queue starts at queueHead, so the panel never shows dequeued entries.
+    m_state->queueHead = m_head;
     m_edgeCursor = 0;
     m_state->current = m_current;
     emitEvent(m_log, makeEvent(EventType::POP, m_current, kNull, kNull, kNull, kNull));
@@ -224,11 +231,7 @@ void BfsTraversal::examineEdge()
     ++m_edgeCursor;
 
     int neighbour = neighbourOf(m_graph, edge, m_current);
-    if (neighbour == kNull)
-    {
-        return;
-    }
-    if (m_state->visited.get(neighbour) == StateConst::Visited)
+    if (neighbour == kNull || m_state->visited.get(neighbour) == StateConst::Visited)
     {
         return;
     }
@@ -239,6 +242,14 @@ void BfsTraversal::examineEdge()
     m_state->queue.push(neighbour);
     ++m_reachable;
     emitEvent(m_log, makeEvent(EventType::VISIT, neighbour, edge, m_current, kNull, kNull));
+}
+
+void BfsTraversal::finishTraversal()
+{
+    m_finished = true;
+    m_state->phase = PhaseDone;
+    m_state->current = kNull;
+    emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
 }
 
 // ---------------------------------------------------------------- DfsTraversal
@@ -286,6 +297,7 @@ void DfsTraversal::init(const Graph* g, int source, AlgoState* state, AlgoEventA
     ++m_discoveryCounter;
     pushStack(source);
     m_state->current = source;
+    settleExhausted();
 }
 
 bool DfsTraversal::step()
@@ -307,6 +319,10 @@ bool DfsTraversal::step()
         return true;
     }
     popVertex(u);
+    if (m_stackTop == 0)
+    {
+        finish();
+    }
     return true;
 }
 
@@ -425,6 +441,7 @@ bool DfsTraversal::applyChoice(int vertex)
             ++m_discoveryCounter;
             pushStack(neighbour);
             m_state->current = neighbour;
+            settleExhausted();
             return true;
         }
     }
@@ -442,11 +459,13 @@ void DfsTraversal::pushStack(int vertex)
         m_state->stack.push(vertex);
     }
     ++m_stackTop;
+    m_state->stackTop = m_stackTop;
 }
 
 void DfsTraversal::popVertex(int vertex)
 {
     --m_stackTop;
+    m_state->stackTop = m_stackTop;
     emitEvent(m_log, makeEvent(EventType::POP, vertex, kNull, kNull, kNull, kNull));
     if (m_stackTop > 0)
     {
@@ -465,11 +484,7 @@ void DfsTraversal::examineEdge(int u)
 
     int edge = m_graph->adjacentEdge(u, cursor);
     int neighbour = neighbourOf(m_graph, edge, u);
-    if (neighbour == kNull)
-    {
-        return;
-    }
-    if (m_state->visited.get(neighbour) == StateConst::Visited)
+    if (neighbour == kNull || m_state->visited.get(neighbour) == StateConst::Visited)
     {
         return;
     }
@@ -481,6 +496,20 @@ void DfsTraversal::examineEdge(int u)
     ++m_discoveryCounter;
     pushStack(neighbour);
     m_state->current = neighbour;
+}
+
+// Pops every top vertex that has no unvisited neighbour left, and finishes when the stack empties.
+// Popping dead ends early means the player always has a legal click or the level is complete.
+void DfsTraversal::settleExhausted()
+{
+    while (m_stackTop > 0 && candidateCount() == 0)
+    {
+        popVertex(m_state->stack.get(m_stackTop - 1));
+    }
+    if (m_stackTop == 0)
+    {
+        finish();
+    }
 }
 
 void DfsTraversal::finish()

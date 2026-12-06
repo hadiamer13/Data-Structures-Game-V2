@@ -31,8 +31,6 @@ void KahnTopoSort::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
     m_state = state;
     m_log = log;
     m_indegree.clear();
-    m_order.clear();
-    m_queue.clear();
     m_finished = false;
     m_cycle = false;
 
@@ -67,8 +65,7 @@ void KahnTopoSort::init(const Graph* g, AlgoState* state, AlgoEventArray* log)
     {
         if (m_indegree.get(v) == 0)
         {
-            m_queue.enqueue(v);
-            emitEvent(m_log, makeEvent(EventType::PUSH, v, kNull, kNull, kNull, kNull));
+            enqueueReady(v);
         }
     }
 }
@@ -79,17 +76,12 @@ bool KahnTopoSort::step()
     {
         return false;
     }
-    if (m_queue.isEmpty())
+    if (readyEmpty())
     {
         finish();
         return false;
     }
-
-    int u = m_queue.dequeue();
-    m_order.push(u);
-    m_state->current = u;
-    emitEvent(m_log, makeEvent(EventType::ORDER_EMIT, u, kNull, kNull, kNull, kNull));
-    releaseOutEdges(u);
+    processFront();
     return true;
 }
 
@@ -112,12 +104,71 @@ bool KahnTopoSort::hasCycle() const
 
 int KahnTopoSort::orderCount() const
 {
-    return m_order.size();
+    if (m_state == nullptr)
+    {
+        return 0;
+    }
+    return m_state->order.size();
 }
 
 int KahnTopoSort::orderAt(int index) const
 {
-    return m_order.get(index);
+    if (m_state == nullptr)
+    {
+        return kNull;
+    }
+    return m_state->order.get(index);
+}
+
+bool KahnTopoSort::bestChoices(IntArray* out) const
+{
+    if (out == nullptr)
+    {
+        return false;
+    }
+    out->clear();
+    if (m_state == nullptr || m_finished)
+    {
+        return false;
+    }
+    for (int p = m_state->queueHead; p < m_state->queue.size(); ++p)
+    {
+        out->push(m_state->queue.get(p));
+    }
+    return out->size() > 0;
+}
+
+bool KahnTopoSort::applyChoice(int vertex)
+{
+    if (m_finished || readyEmpty())
+    {
+        return false;
+    }
+
+    int head = m_state->queueHead;
+    int found = kNull;
+    for (int p = head; p < m_state->queue.size(); ++p)
+    {
+        if (m_state->queue.get(p) == vertex)
+        {
+            found = p;
+            break;
+        }
+    }
+    if (found == kNull)
+    {
+        return false;
+    }
+
+    // Any ready order is valid for Kahn, so the chosen district simply swaps to the front.
+    if (found != head)
+    {
+        int atHead = m_state->queue.get(head);
+        m_state->queue.set(found, atHead);
+        m_state->queue.set(head, vertex);
+    }
+    processFront();
+    return true;
 }
 
 void KahnTopoSort::finish()
@@ -126,13 +177,24 @@ void KahnTopoSort::finish()
     m_state->phase = PhaseDone;
     m_state->current = kNull;
 
-    int stuck = m_graph->vertexCount() - m_order.size();
+    int stuck = m_graph->vertexCount() - m_state->order.size();
     if (stuck > 0)
     {
         m_cycle = true;
         emitEvent(m_log, makeEvent(EventType::CYCLE_FOUND, kNull, kNull, kNull, stuck, kNull));
     }
     emitEvent(m_log, makeEvent(EventType::DONE, kNull, kNull, kNull, kNull, kNull));
+}
+
+// Takes the district at the front of the ready list, emits it into the order, and releases its streets.
+void KahnTopoSort::processFront()
+{
+    int u = m_state->queue.get(m_state->queueHead);
+    ++m_state->queueHead;
+    m_state->order.push(u);
+    m_state->current = u;
+    emitEvent(m_log, makeEvent(EventType::ORDER_EMIT, u, kNull, kNull, kNull, kNull));
+    releaseOutEdges(u);
 }
 
 void KahnTopoSort::releaseOutEdges(int u)
@@ -150,8 +212,18 @@ void KahnTopoSort::releaseOutEdges(int u)
         m_indegree.set(to, remaining);
         if (remaining == 0)
         {
-            m_queue.enqueue(to);
-            emitEvent(m_log, makeEvent(EventType::PUSH, to, kNull, kNull, kNull, kNull));
+            enqueueReady(to);
         }
     }
+}
+
+void KahnTopoSort::enqueueReady(int vertex)
+{
+    m_state->queue.push(vertex);
+    emitEvent(m_log, makeEvent(EventType::PUSH, vertex, kNull, kNull, kNull, kNull));
+}
+
+bool KahnTopoSort::readyEmpty() const
+{
+    return m_state->queueHead >= m_state->queue.size();
 }

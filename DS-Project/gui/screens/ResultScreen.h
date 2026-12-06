@@ -22,6 +22,7 @@ private:
     sf::Text m_outcome;
     sf::Text m_stars;
     sf::Text m_reference;
+    sf::Text m_glossary;
     Button m_retry;
     Button m_campaign;
 };

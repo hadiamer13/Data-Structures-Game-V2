@@ -14,6 +14,12 @@ public:
     void handleEvent(const sf::Event& event);
     void draw(sf::RenderTarget& target) const;
 
+    // Returns the bounds of the event log panel.
+    sf::FloatRect bounds() const
+    {
+        return m_panel.getGlobalBounds();
+    }
+
 private:
     sf::RectangleShape m_panel;
     sf::Text m_title;

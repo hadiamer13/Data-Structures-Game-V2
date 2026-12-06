@@ -16,7 +16,6 @@ namespace
     }
 
     // Returns the vertex reached by following an edge from the vertex from, or kNull if the edge is unknown.
-    // Directed adjacency lists hold only outgoing edges, so the target is the 'to' end.
     int neighbourOf(const Graph* g, int edge, int from)
     {
         const GraphEdge* e = g->edgeAt(edge);
@@ -53,12 +52,14 @@ bool Dijkstra::init(const Graph* g, int source, AlgoState* state, AlgoEventArray
     m_state->algorithm = AlgoName::Dijkstra;
     m_state->phase = PhaseRunning;
 
+    m_parentEdge.clear();
     int vertexCount = g->vertexCount();
     for (int v = 0; v < vertexCount; ++v)
     {
         m_state->visited.push(StateConst::Unvisited);
         m_state->dist.push(kInfDist);
         m_state->parent.push(kNull);
+        m_parentEdge.push(kNull);
     }
 
     if (g->vertexAt(source) == nullptr)
@@ -98,8 +99,6 @@ bool Dijkstra::step()
     }
 
     // Lazy deletion: skip heap entries for vertices that are already settled.
-    // The first unsettled entry popped always carries the vertex's current distance,
-    // because the heap returns the smallest key first.
     int key = kNull;
     int u = kNull;
     while (true)
@@ -115,10 +114,7 @@ bool Dijkstra::step()
         }
     }
 
-    m_state->visited.set(u, StateConst::Visited);
-    m_state->current = u;
-    emitEvent(m_log, makeEvent(EventType::SETTLE, u, kNull, kNull, m_state->dist.get(u), kNull));
-    relaxEdgesOf(u);
+    settleVertex(u);
     return true;
 }
 
@@ -168,17 +164,11 @@ bool Dijkstra::pathTo(int target, IntArray* outVertices, int* outCost)
         return false;
     }
     outVertices->clear();
-    if (!isValidVertex(target))
-    {
-        return false;
-    }
-    if (m_state->dist.get(target) >= kInfDist)
+    if (!isValidVertex(target) || m_state->dist.get(target) >= kInfDist)
     {
         return false;
     }
 
-    // Walk parents from the target back to the source, then reverse the collected list.
-    // The step limit guards against a corrupted parent chain.
     int v = target;
     int steps = 0;
     while (v != kNull && steps <= m_graph->vertexCount())
@@ -198,6 +188,44 @@ bool Dijkstra::pathTo(int target, IntArray* outVertices, int* outCost)
     }
 
     *outCost = m_state->dist.get(target);
+    return true;
+}
+
+bool Dijkstra::pathEdgesTo(int target, IntArray* outEdges) const
+{
+    if (outEdges == nullptr)
+    {
+        return false;
+    }
+    outEdges->clear();
+    if (!isValidVertex(target) || m_state->dist.get(target) >= kInfDist)
+    {
+        return false;
+    }
+
+    // Walk back from the target along the recorded edges, then reverse into source-to-target order.
+    int v = target;
+    int steps = 0;
+    while (m_state->parent.get(v) != kNull)
+    {
+        if (steps > m_graph->vertexCount())
+        {
+            outEdges->clear();
+            return false;
+        }
+        outEdges->push(m_parentEdge.get(v));
+        v = m_state->parent.get(v);
+        ++steps;
+    }
+
+    int n = outEdges->size();
+    for (int i = 0; i < n / 2; ++i)
+    {
+        int front = outEdges->get(i);
+        int back = outEdges->get(n - 1 - i);
+        outEdges->set(i, back);
+        outEdges->set(n - 1 - i, front);
+    }
     return true;
 }
 
@@ -252,8 +280,6 @@ bool Dijkstra::bestChoices(IntArray* out) const
         return false;
     }
 
-    // Find the smallest tentative distance among candidates. Every candidate is below kInfDist,
-    // so starting from kInfDist finds the minimum without a separate flag.
     int best = kInfDist;
     for (int v = 0; v < m_graph->vertexCount(); ++v)
     {
@@ -275,6 +301,28 @@ bool Dijkstra::bestChoices(IntArray* out) const
         }
     }
     return true;
+}
+
+bool Dijkstra::applyChoice(int vertex)
+{
+    if (m_finished)
+    {
+        return false;
+    }
+    IntArray choices;
+    if (!bestChoices(&choices))
+    {
+        return false;
+    }
+    for (int i = 0; i < choices.size(); ++i)
+    {
+        if (choices.get(i) == vertex)
+        {
+            settleVertex(vertex);
+            return true;
+        }
+    }
+    return false;
 }
 
 int Dijkstra::lastReason() const
@@ -331,9 +379,23 @@ void Dijkstra::relaxEdgesOf(int u)
         {
             m_state->dist.set(v, candidate);
             m_state->parent.set(v, u);
+            m_parentEdge.set(v, edge);
             m_heap.push(candidate, v);
             emitEvent(m_log, makeEvent(EventType::RELAX, v, edge, kNull, oldDist, candidate));
         }
+    }
+}
+
+// Settles one vertex, relaxes its streets, and finishes when no unsettled district can still be reached.
+void Dijkstra::settleVertex(int u)
+{
+    m_state->visited.set(u, StateConst::Visited);
+    m_state->current = u;
+    emitEvent(m_log, makeEvent(EventType::SETTLE, u, kNull, kNull, m_state->dist.get(u), kNull));
+    relaxEdgesOf(u);
+    if (candidateCount() == 0)
+    {
+        finish();
     }
 }
 

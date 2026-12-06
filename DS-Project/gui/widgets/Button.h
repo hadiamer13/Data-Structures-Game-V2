@@ -17,6 +17,20 @@ public:
     void setEnabled(bool enabled);
     void setFrame(const sf::Texture* texture);
 
+    // Moves the button so its centre is at center. The label and frame follow.
+    void setCenter(sf::Vector2f center)
+    {
+        m_body.setPosition(center);
+        m_text.setPosition(center);
+        m_frame.setRect(m_body.getGlobalBounds());
+    }
+
+    // Returns the on-screen bounds of the button body.
+    sf::FloatRect bounds() const
+    {
+        return m_body.getGlobalBounds();
+    }
+
 private:
     void activate();
     sf::RectangleShape m_body;

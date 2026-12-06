@@ -1,0 +1,8 @@
+1. ability to play the actual game through clicking only and not just keep click step to progress.
+the actual place to click and where not to click should be clearly mentioned on tutorial. the step is a backup option
+to resort to if something goes wrong.
+2. Implement actual question-answer interactions in Mission 1.1.
+3. expand the heat to accomodate more mistakes
+4. auto show result screen on pass or fail
+5. make font of algorithm state properly spaced
+6. Correct Bellman–Ford heat calculation.

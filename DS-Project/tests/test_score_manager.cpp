@@ -18,6 +18,8 @@ namespace
         level.target = 0;
         level.mistakePenalty = penalty;
         level.expectedCost = expectedCost;
+        level.mistakeBudget = kDefaultMistakeBudget;
+        level.questionCount = 0;
         level.directed = true;
         level.graph = nullptr;
         return level;
@@ -111,9 +113,10 @@ TEST_CASE("ScoreManager: negative edge adds its absolute weight to route heat")
     CHECK(sm.heat() == 4);
 }
 
-TEST_CASE("ScoreManager: selection mistakes add mistakePenalty and exhaust at three mistakes")
+TEST_CASE("ScoreManager: selection mistakes exhaust at the level's mistake budget")
 {
     LevelData level = makeLevel(MissionKind::Selection, 0, 1);
+    level.mistakeBudget = 3;
     ScoreManager sm;
     sm.startLevel(&level);
 
@@ -133,10 +136,29 @@ TEST_CASE("ScoreManager: selection mistakes add mistakePenalty and exhaust at th
     CHECK(sm.stars(true, 0) == 0);
 }
 
-TEST_CASE("ScoreManager: selection mistakes scale with mistakePenalty")
+TEST_CASE("ScoreManager: default selection budget is 7 mistakes regardless of penalty")
 {
-    // Penalty 2 gives a budget of 6, so the third mistake exhausts it.
     LevelData level = makeLevel(MissionKind::Selection, 0, 2);
+    ScoreManager sm;
+    sm.startLevel(&level);
+
+    CHECK(sm.heatCapacity() == kDefaultMistakeBudget);
+    for (int i = 0; i < kDefaultMistakeBudget - 1; ++i)
+    {
+        sm.addMistake();
+    }
+    CHECK(sm.isBudgetExhausted() == false);
+
+    sm.addMistake();
+    CHECK(sm.mistakes() == kDefaultMistakeBudget);
+    CHECK(sm.isBudgetExhausted() == true);
+}
+
+TEST_CASE("ScoreManager: selection penalty still adds to heat per mistake")
+{
+    // Penalty 2 with a budget of 3 mistakes: heat grows by 2 each time, exhaustion is by count.
+    LevelData level = makeLevel(MissionKind::Selection, 0, 2);
+    level.mistakeBudget = 3;
     ScoreManager sm;
     sm.startLevel(&level);
 
