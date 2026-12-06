@@ -20,7 +20,7 @@ public:
 
     sf::FloatRect buttonBounds(int index) const
     {
-        if (index < 0 || index >= 3)
+        if (index < 0 || index >= 4)
         {
             return sf::FloatRect();
         }
@@ -31,6 +31,6 @@ private:
     static void onButton(void* context);
     void (*m_callback)(void*, int);
     void* m_context;
-    Button m_buttons[3];
-    ToolbarButtonContext m_buttonContexts[3];
+    Button m_buttons[4];
+    ToolbarButtonContext m_buttonContexts[4];
 };

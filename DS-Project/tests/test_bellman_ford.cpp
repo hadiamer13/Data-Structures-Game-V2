@@ -8,7 +8,7 @@
 #include "../contracts/Types.h"
 #include "../engine/algorithms/BellmanFord.h"
 #include "../engine/Graph.h"
-#include "../engine/Validator.h"
+#include "../engine/algorithms/Validator.h"
 
 namespace
 {

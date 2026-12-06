@@ -14,6 +14,7 @@ namespace
         inline const int Run = 0;
         inline const int Step = 1;
         inline const int Restart = 2;
+        inline const int Hint = 3;
     }
 
     inline const float kResultDelaySeconds = 1.2f;
@@ -328,6 +329,10 @@ void LevelScreen::onToolbar(void* context, int action)
         screen->m_markedVertices.clear();
         screen->m_markedEdges.clear();
         screen->applyAction(ActionKind::Restart);
+    }
+    else if (action == ToolbarAction::Hint)
+    {
+        screen->applyAction(ActionKind::Hint);
     }
 }
 

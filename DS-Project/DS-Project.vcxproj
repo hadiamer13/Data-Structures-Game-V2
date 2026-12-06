@@ -173,6 +173,7 @@ if exist "$(SolutionDir)x64\Debug\*.dll" xcopy /Y /D /I "$(SolutionDir)x64\Debug
     <ClInclude Include="engine\algorithms\TopoSort.h" />
     <ClInclude Include="engine\algorithms\Traversal.h" />
     <ClInclude Include="engine\algorithms\Validator.h" />
+    <ClInclude Include="third_party\doctest\doctest.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="levels\act1.json" />

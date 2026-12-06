@@ -238,7 +238,10 @@ ActionResult GameSession::apply(const PlayerAction& action)
     if (action.kind == ActionKind::Hint)
     {
         m_score.useHint();
-        m_message = "Hint: " + m_level->title + " uses the algorithm shown in the state panel.";
+        std::string legal = legalChoicesText();
+        m_message = legal.empty() ?
+            "Hint: press Step to move the algorithm forward." :
+            "Hint. " + legal + ". Only these are accepted now.";
         return makeActionResult(true);
     }
 
